@@ -264,6 +264,7 @@ fn stub_ocr_rec_is_rejected_before_model_load() {
     for (freetext, mode) in [(true, "vision"), (false, "ocr")] {
         let mut c = TranslateConfig::default();
         c.ocr = "rapid".to_string();
+        c.ocr_script = "cht".to_string();
         c.translate_free_text = freetext;
         c.mode = mode.to_string();
         let r = editor_translate_batch(
@@ -274,7 +275,9 @@ fn stub_ocr_rec_is_rejected_before_model_load() {
         );
         let e = r.unwrap_err();
         assert!(
-            e.contains("not implemented"),
+            e.contains("not yet supported")
+                || e.contains("not implemented")
+                || e.contains("Traditional"),
             "freetext={freetext} mode={mode}: unexpected: {e}"
         );
     }

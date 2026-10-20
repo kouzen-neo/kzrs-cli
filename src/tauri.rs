@@ -179,6 +179,18 @@ pub fn editor_render_page(
     png_base64(&rgb).map_err(err)
 }
 
+/// Inpaint translated bubbles on a page without typesetting text to base64 PNG.
+pub fn editor_inpaint_page(image: &str, metadata: &str, thumb: u32) -> Result<String, String> {
+    let session = session_for(None, None)?;
+    let data = session.load_page(Path::new(metadata)).map_err(err)?;
+    let img = image::open(image).map_err(err)?.to_rgb8();
+    let mut rgb = session.inpaint_page(&img, &data).map_err(err)?;
+    if thumb > 0 {
+        rgb = thumbnail(&rgb, thumb);
+    }
+    png_base64(&rgb).map_err(err)
+}
+
 /// Preview a single bubble to base64 PNG (optionally thumbnailed).
 pub fn editor_preview_bubble(
     image: &str,

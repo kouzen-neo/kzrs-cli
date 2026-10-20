@@ -3,3 +3,13 @@
 test_*.png
 translated_*.png
 src/bin/test_*.rs
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# Editor
+.idea/
+.vscode/

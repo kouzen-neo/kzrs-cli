@@ -70,7 +70,7 @@ pub async fn run(
     let ocr_script_enum = kzktdk::ocr::OcrScript::from_key(&ocr_script);
     // Fail fast: stub OCR engines cannot read text (never guess).
     if translate_free_text || mode == "ocr" {
-        let what = if translate_free_text {
+        let _what = if translate_free_text {
             "--translate-free-text"
         } else {
             "--mode ocr"

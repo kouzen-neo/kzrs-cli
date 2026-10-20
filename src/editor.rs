@@ -690,8 +690,8 @@ impl EditorSession {
         crate::metadata::load_page_metadata(path)
     }
 
-    /// Render a full page: inpaint translated bubbles then typeset in reading order.
-    pub fn render_page(&self, img: &RgbImage, data: &PageEditData) -> Result<RgbImage> {
+    /// Inpaint translated bubbles on a page without typesetting text.
+    pub fn inpaint_page(&self, img: &RgbImage, data: &PageEditData) -> Result<RgbImage> {
         let mut rgb = img.clone();
         let ordered = data.ordered_bubbles();
         let regions: Vec<crate::inpaint::MaskedRegion> = ordered
@@ -719,6 +719,13 @@ impl EditorSession {
         if !regions.is_empty() {
             crate::inpaint::inpaint_regions(&mut rgb, &regions)?;
         }
+        Ok(rgb)
+    }
+
+    /// Render a full page: inpaint translated bubbles then typeset in reading order.
+    pub fn render_page(&self, img: &RgbImage, data: &PageEditData) -> Result<RgbImage> {
+        let mut rgb = self.inpaint_page(img, data)?;
+        let ordered = data.ordered_bubbles();
         let global = Typesetter::new(&self.font_bytes, self.cjk_bytes.as_deref())?;
         for b in ordered {
             if b.translated.to_uppercase() == "SKIP" || b.translated.trim().is_empty() {

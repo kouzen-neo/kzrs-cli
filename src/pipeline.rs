@@ -131,7 +131,7 @@ pub async fn translate_page(
     // Fail fast when rec is explicitly required but the engine is a stub
     // (never translate placeholder guesses).
     if ctx.translate_free_text || ctx.mode == "ocr" {
-        let what = if ctx.translate_free_text {
+        let _what = if ctx.translate_free_text {
             "--translate-free-text"
         } else {
             "--mode ocr"
@@ -176,7 +176,7 @@ pub async fn translate_page(
     };
     let img =
         image::open(input_path).with_context(|| format!("Failed to open {:?}", input_path))?;
-    let mut detections = yolo.detect_bubbles(&img)?;
+    let detections = yolo.detect_bubbles(&img)?;
 
     if detections.is_empty() && !ctx.translate_free_text {
         tinfo!("    [Page] No dialogue bubbles detected. Copying original.");
@@ -193,7 +193,8 @@ pub async fn translate_page(
         if ctx.ocr == "none" {
             eprintln!("[freetext] butuh --ocr rapid|manga|tesseract, fallback bubble-only");
         } else {
-            let engine = crate::ocr::create_ocr_engine(&ctx.ocr, ctx.ocr_model.as_deref(), ctx.ocr_script);
+            let engine =
+                crate::ocr::create_ocr_engine(&ctx.ocr, ctx.ocr_model.as_deref(), ctx.ocr_script);
             if engine.name() == "none" {
                 eprintln!("[freetext] engine none, skip freetext");
             } else {
@@ -290,7 +291,8 @@ pub async fn translate_page(
     // --- OCR raw_text gathering (for metadata) ---
     let mut raw_map: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     if ctx.ocr != "none" {
-        let engine = crate::ocr::create_ocr_engine(&ctx.ocr, ctx.ocr_model.as_deref(), ctx.ocr_script);
+        let engine =
+            crate::ocr::create_ocr_engine(&ctx.ocr, ctx.ocr_model.as_deref(), ctx.ocr_script);
         if engine.name() != "none" {
             // recognize per crop (bubble + ft)
             for c in &crops {

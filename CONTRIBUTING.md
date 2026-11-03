@@ -1,8 +1,8 @@
-# Contributing to KZKT-DK
+# Contributing to KZRS
 
-Thank you for your interest in contributing to **KZKT-DK** (*KZKT Desktop Kit*)!
+Thank you for your interest in contributing to **KZRS**!
 
-KZKT-DK is a high-performance native Rust translation tool for manga, manhwa, and comics, ported with full algorithmic fidelity from [KZKT Android](https://github.com/kouzen-neo/kzkt).
+KZRS is a high-performance native Rust translation tool for manga, manhwa, and comics, ported with full algorithmic fidelity from [KZKT Android](https://github.com/kouzen-neo/kzkt).
 
 We are actively opening the project to open-source contributors to expand from a high-throughput CLI and headless engine into a complete desktop suite featuring an **Interactive Touch/Canvas Editor** and a **Desktop GUI** (powered by Tauri v2).
 
@@ -11,8 +11,8 @@ We are actively opening the project to open-source contributors to expand from a
 ## Current Roadmap & Priority Areas
 
 ### 1. Desktop GUI & Interactive Canvas Editor (Highest Priority)
-The headless backend for editing ([`src/editor.rs`](file:///home/kouzen/Documents/Projects/kzktdk/src/editor.rs)) and Tauri IPC command wrappers ([`src/tauri.rs`](file:///home/kouzen/Documents/Projects/kzktdk/src/tauri.rs)) are already implemented! The primary focus is now on the frontend graphical user interface:
-- **Tauri v2 Desktop Application**: Setting up the frontend desktop skeleton (e.g. Svelte or React + Vite) interfacing with `kzktdk` through Tauri command bindings (`#[cfg(feature = "tauri")]`) or headless CLI JSON streaming.
+The headless backend for editing ([`src/editor.rs`](file:///home/kouzen/Documents/Projects/kzrs-cli/src/editor.rs)) and Tauri IPC command wrappers ([`src/tauri.rs`](file:///home/kouzen/Documents/Projects/kzrs-cli/src/tauri.rs)) are already implemented! The primary focus is now on the frontend graphical user interface:
+- **Tauri v2 Desktop Application**: Setting up the frontend desktop skeleton (e.g. Svelte or React + Vite) interfacing with `kzrs` through Tauri command bindings (`#[cfg(feature = "tauri")]`) or headless CLI JSON streaming.
 - **Visual Canvas Navigation**: Smooth panning, zooming (mouse wheel / pinch gesture), and high-DPI canvas rendering (using Konva.js, Fabric.js, or HTML5 Canvas).
 - **Interactive Bounding Box Controls**:
   - Drag, resize, delete, and manually add speech bubble bounding boxes.
@@ -52,7 +52,7 @@ To keep binary sizes small and cross-platform performance high, we recommend eit
 
 ## Core Engine Architecture & API Reference
 
-The `kzktdk` repository is organized as both a high-performance command-line application (`src/main.rs`, `src/cli/`) and a modular library (`src/lib.rs`). Any desktop GUI, IPC wrapper, or external tool can interface with `kzktdk` directly.
+The `kzrs` repository is organized as both a high-performance command-line application (`src/main.rs`, `src/cli/`) and a modular library (`src/lib.rs`). Any desktop GUI, IPC wrapper, or external tool can interface with `kzrs` directly.
 
 ### Core Modules Overview
 
@@ -64,7 +64,7 @@ The `kzktdk` repository is organized as both a high-performance command-line app
 | [`translation`](src/translation/) | Vertical mosaic generation & Multi-provider LLM API client | `MosaicBuilder::build_mosaic()`, `Provider::translate_mosaic()` |
 | [`typesetting`](src/typesetting/) | Elliptical curve wrapping, hyphenation & text rasterizer | `Typesetter::render_text()`, `Hyphenator::hyphenate()` |
 | [`editor`](src/editor.rs) | Transactional editor session, bubble CRUD, re-ordering & patch state | `EditorSession`, `apply_patch()`, `render_page()`, `preview_bubble()` |
-| [`font`](src/font.rs) | Font registry (`~/.local/share/kzktdk/fonts`), dynamic loading & fallback | `FontRegistry`, `get_or_download_font()`, `list_fonts()` |
+| [`font`](src/font.rs) | Font registry (`~/.local/share/kzrs/fonts`), dynamic loading & fallback | `FontRegistry`, `get_or_download_font()`, `list_fonts()` |
 | [`metadata`](src/metadata.rs) | `ComicInfo.xml` metadata generation, parsing & archive embedding | `ComicInfo`, `write_comic_info()`, `read_comic_info()` |
 | [`cache`](src/cache.rs) | BLAKE3 hash caching in embedded SQLite for translation reuse | `TranslationCache`, `get_cached()`, `set_cached()` |
 | [`config`](src/config.rs) | Configuration loading from TOML, CLI defaults & runtime profiles | `Config`, `load_config()`, `save_config()` |
@@ -74,14 +74,14 @@ The `kzktdk` repository is organized as both a high-performance command-line app
 | [`tauri`](src/tauri.rs) | GUI-ready IPC command wrappers (`#[cfg(feature = "tauri")]`) | `editor_load_page`, `editor_apply_patch`, `editor_render_page` |
 | [`cli`](src/cli/) | Modular CLI argument parsing (`clap`) and command execution | `Args`, `translate`, `metadata`, `detect`, `font`, `inpaint` |
 
-### Example: Using `kzktdk` as a Core Library in UI Code
+### Example: Using `kzrs` as a Core Library in UI Code
 
 ```rust
 use anyhow::Result;
 use image::DynamicImage;
-use kzktdk::model::yolo::YoloModel;
-use kzktdk::inpaint::inpaint_image;
-use kzktdk::typesetting::Typesetter;
+use kzrs::model::yolo::YoloModel;
+use kzrs::inpaint::inpaint_image;
+use kzrs::typesetting::Typesetter;
 
 fn process_page(raw_image: DynamicImage, model_path: &std::path::Path) -> Result<()> {
     // 1. Detect speech bubbles
@@ -123,8 +123,8 @@ Ensure you have the following installed:
 ### 2. Building and Testing
 Clone the repository and run the build:
 ```bash
-git clone https://github.com/kouzen-neo/kzktdk.git
-cd kzktdk
+git clone https://github.com/kouzen-neo/kzrs-cli.git
+cd kzrs-cli
 
 # Build in debug mode
 cargo build

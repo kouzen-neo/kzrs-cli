@@ -36,7 +36,7 @@ Reference: `tauri-plugin-updater` v2 (`tauri-apps/plugins-workspace`).
   (`<app>_<version>_<target>.<ext>`, `latest.json`) — the updater expects
   exactly these; do not rename in a custom script.
 - **Version source of truth**: GUI app version in `src-tauri/tauri.conf.json`
-  (and `src-tauri/Cargo.toml`); keep `kzktdk` sidecar CLI version in
+  (and `src-tauri/Cargo.toml`); keep `kzrs` sidecar CLI version in
   `Cargo.toml` in lockstep at release time (today both `0.1.0` pre-release).
 - **Signing**: generate the keypair when the GUI repo is created; never
   commit the private key; document rotation in this file when it happens.
@@ -45,7 +45,7 @@ Reference: `tauri-plugin-updater` v2 (`tauri-apps/plugins-workspace`).
 
 ## Non-goals
 
-- The `kzktdk` CLI itself gets no self-updater (package managers own that:
+- The `kzrs` CLI itself gets no self-updater (package managers own that:
   cargo/msi/deb/homebrew).
 - No update UI copy in this repo — that lives in the future GUI project.
 

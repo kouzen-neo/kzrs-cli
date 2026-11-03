@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# KZKT-DK (kzktdk) Universal Installer for Linux & macOS
-# Usage: curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/install.sh | bash
+# KZRS (kzrs) Universal Installer for Linux & macOS
+# Usage: curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/install.sh | bash
 
 set -euo pipefail
 
-REPO="kouzen-neo/kzktdk"
+REPO="kouzen-neo/kzrs-cli"
 FALLBACK_TAG="v0.2.1"
 
 # 1. Detect OS and Architecture
@@ -59,7 +59,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-ASSET_NAME="kzktdk-${TARGET}.${EXT}"
+ASSET_NAME="kzrs-${TARGET}.${EXT}"
 
 if [ -n "$LOCAL_ARCHIVE" ] && [ -f "$LOCAL_ARCHIVE" ]; then
     echo "[*] Installing from local archive: $LOCAL_ARCHIVE"
@@ -77,7 +77,7 @@ else
 
     DOWNLOAD_URL="https://github.com/$REPO/releases/download/${TAG}/${ASSET_NAME}"
 
-    echo "[*] Installing KZKT-DK ${TAG}..."
+    echo "[*] Installing KZRS ${TAG}..."
     echo "[*] Download URL: $DOWNLOAD_URL"
 
     echo "[*] Downloading package..."
@@ -86,7 +86,7 @@ else
     elif command -v wget >/dev/null 2>&1; then
         wget -q --show-progress "$DOWNLOAD_URL" -O "$TMP_DIR/$ASSET_NAME"
     else
-        echo "[-] Error: curl or wget is required to download kzktdk."
+        echo "[-] Error: curl or wget is required to download kzrs."
         exit 1
     fi
 fi
@@ -96,8 +96,8 @@ tar -xzf "$TMP_DIR/$ASSET_NAME" -C "$TMP_DIR"
 
 # Find extracted root directory
 SRC_DIR="$TMP_DIR"
-if [ -d "$TMP_DIR/kzktdk-${TARGET}" ]; then
-    SRC_DIR="$TMP_DIR/kzktdk-${TARGET}"
+if [ -d "$TMP_DIR/kzrs-${TARGET}" ]; then
+    SRC_DIR="$TMP_DIR/kzrs-${TARGET}"
 fi
 
 # 4. Setup destinations
@@ -108,14 +108,14 @@ if [ "$(id -u)" -eq 0 ]; then
 fi
 mkdir -p "$BIN_DIR"
 
-# Data directory (~/.local/share/kzktdk)
-DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kzktdk"
+# Data directory (~/.local/share/kzrs)
+DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/kzrs"
 mkdir -p "$DATA_DIR/models" "$DATA_DIR/fonts"
 
 # Install binary
-echo "[*] Installing binary to $BIN_DIR/kzktdk..."
-mv "$SRC_DIR/kzktdk" "$BIN_DIR/kzktdk"
-chmod +x "$BIN_DIR/kzktdk"
+echo "[*] Installing binary to $BIN_DIR/kzrs..."
+mv "$SRC_DIR/kzrs" "$BIN_DIR/kzrs"
+chmod +x "$BIN_DIR/kzrs"
 
 # Install models and fonts if packaged
 if [ -d "$SRC_DIR/models" ]; then
@@ -130,7 +130,7 @@ fi
 
 echo ""
 echo "========================================================="
-echo "  KZKT-DK (kzktdk) successfully installed!"
+echo "  KZRS (kzrs) successfully installed!"
 echo "========================================================="
 echo ""
 
@@ -154,4 +154,4 @@ case ":$PATH:" in
         ;;
 esac
 
-echo "Run 'kzktdk --help' to get started!"
+echo "Run 'kzrs --help' to get started!"

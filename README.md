@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="docs/assets/app_icon.png" width="100" alt="KZKT Logo" />
-  <h1>KZKT-DK (kzktdk)</h1>
+  <img src="docs/assets/app_icon.png" width="100" alt="KZRS Logo" />
+  <h1>KZRS (kzrs)</h1>
   <p><b>High-Performance Native Manga & Comic Translation CLI</b></p>
   <p>A standalone, native Rust translation toolkit ported with full algorithmic fidelity from <a href="https://github.com/kouzen-neo/kzkt">KZKT Android</a>.</p>
   
-  [![Release](https://img.shields.io/github/v/release/kouzen-neo/kzktdk?style=flat-square)](https://github.com/kouzen-neo/kzktdk/releases)
+  [![Release](https://img.shields.io/github/v/release/kouzen-neo/kzrs-cli?style=flat-square)](https://github.com/kouzen-neo/kzrs-cli/releases)
   [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](LICENSE)
   [![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?style=flat-square)](https://www.rust-lang.org)
 </div>
@@ -33,7 +33,7 @@
 ### Editor Backend & Formats
 - **Metadata Workflows**: 7 commands (`export`, `edit`, `render`, `preview`, `show`, `watch`, `pack`).
 - **JSON Sidecar Files**: `.kedit.json` per page with transactional editing and atomic rollback.
-- **Font Management**: Global font registry at `~/.local/share/kzktdk/fonts` with per-bubble overrides.
+- **Font Management**: Global font registry at `~/.local/share/kzrs/fonts` with per-bubble overrides.
 - **Format Support**: CBZ, ZIP, EPUB, PDF, and image folders with natural alphanumeric sorting (`1, 2, ..., 9, 10`).
 
 ---
@@ -46,17 +46,17 @@ Install pre-compiled standalone binaries and required assets in one step:
 
 #### Linux & macOS
 ```bash
-curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/install.sh | bash
 ```
 
 #### Windows (PowerShell)
 ```powershell
-irm https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/install.ps1 | iex
+irm https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/install.ps1 | iex
 ```
 
 #### Uninstall
-- **Linux & macOS**: `curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/uninstall.sh | bash`
-- **Windows**: `irm https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/uninstall.ps1 | iex`
+- **Linux & macOS**: `curl -fsSL https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/uninstall.sh | bash`
+- **Windows**: `irm https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/uninstall.ps1 | iex`
 
 ---
 
@@ -89,36 +89,36 @@ export ANTHROPIC_API_KEY="sk-ant-..."
 
 ## CLI Commands
 
-### 1. `kzktdk translate` — Translate Manga & Comics
+### 1. `kzrs translate` — Translate Manga & Comics
 
 #### Basic Usage
 ```bash
 # Translate a comic archive to Indonesian (default output: chapter_01_translated.cbz)
-kzktdk translate chapter_01.cbz -t Indonesian
+kzrs translate chapter_01.cbz -t Indonesian
 
 # Translate a single image file
-kzktdk translate page_01.jpg -o page_01_id.jpg -t Indonesian
+kzrs translate page_01.jpg -o page_01_id.jpg -t Indonesian
 
 # Translate an entire folder and export as a new CBZ archive
-kzktdk translate ./scans/chapter_01/ -o chapter_01.cbz --export cbz -t English
+kzrs translate ./scans/chapter_01/ -o chapter_01.cbz --export cbz -t English
 
 # Translate a PDF file (requires libpdfium)
-kzktdk translate volume_01.pdf -o volume_01_id.pdf -t Indonesian
+kzrs translate volume_01.pdf -o volume_01_id.pdf -t Indonesian
 ```
 
 #### Provider Options
 ```bash
 # Google Gemini (Default)
-kzktdk translate chapter.cbz --provider gemini --gemini-model gemini-3.1-flash-lite
+kzrs translate chapter.cbz --provider gemini --gemini-model gemini-3.1-flash-lite
 
 # OpenAI
-kzktdk translate chapter.cbz --provider openai --openai-model gpt-4o-mini
+kzrs translate chapter.cbz --provider openai --openai-model gpt-4o-mini
 
 # Anthropic Claude
-kzktdk translate chapter.cbz --provider claude --claude-model claude-3-5-sonnet-20241022
+kzrs translate chapter.cbz --provider claude --claude-model claude-3-5-sonnet-20241022
 
 # 100% Offline Local Translation via Ollama
-kzktdk translate chapter.cbz --provider ollama \
+kzrs translate chapter.cbz --provider ollama \
   --openai-base-url http://localhost:11434/v1 \
   --openai-model llama3.2-vision
 ```
@@ -126,102 +126,102 @@ kzktdk translate chapter.cbz --provider ollama \
 #### OCR & Freetext Detection
 ```bash
 # Auto-detect language with Rapid OCR (JP / EN / KR / CN)
-kzktdk translate chapter.cbz --ocr rapid --ocr-script auto
+kzrs translate chapter.cbz --ocr rapid --ocr-script auto
 
 # Capture text outside bubbles (freetext)
-kzktdk translate chapter.cbz --ocr rapid --translate-free-text
+kzrs translate chapter.cbz --ocr rapid --translate-free-text
 
 # External Tesseract engine (for 100+ other languages)
-kzktdk translate page.jpg --ocr tesseract --ocr-script jpn
+kzrs translate page.jpg --ocr tesseract --ocr-script jpn
 ```
 
 #### Reliability & Automation
 ```bash
 # Resume interrupted jobs: retranslates only failed pages from a prior run
-kzktdk translate ./chapter_01/ -o out/ --retry-failed out/
+kzrs translate ./chapter_01/ -o out/ --retry-failed out/
 
 # Enforce strict terminology via JSON glossary mapping
-kzktdk translate chapter.cbz -o out.cbz --glossary glossary.json
+kzrs translate chapter.cbz -o out.cbz --glossary glossary.json
 
 # Stream JSONL progress for GUI / scripts without polluting stdout
-kzktdk translate ./chapter_01/ -o out/ --progress jsonl --format json --quiet 2>progress.jsonl >summary.json
+kzrs translate ./chapter_01/ -o out/ --progress jsonl --format json --quiet 2>progress.jsonl >summary.json
 ```
 
 ---
 
-### 2. `kzktdk detect` — Visualize Speech Bubbles
+### 2. `kzrs detect` — Visualize Speech Bubbles
 
 Detect dialogue bubbles and output bounding box previews or JSON coordinates:
 
 ```bash
 # Save detection visualization with colored bounding boxes
-kzktdk detect page.jpg -o preview_boxes.png
+kzrs detect page.jpg -o preview_boxes.png
 
 # Export detection coordinates to JSON
-kzktdk detect ./chapter_01/ -o ./detected/ --json detections.json
+kzrs detect ./chapter_01/ -o ./detected/ --json detections.json
 ```
 
 ---
 
-### 3. `kzktdk inpaint` — Clean Bubbles Without Translating
+### 3. `kzrs inpaint` — Clean Bubbles Without Translating
 
 Erase Japanese/Korean/Chinese text strokes while preserving clean bubble backgrounds:
 
 ```bash
-kzktdk inpaint page.jpg -o cleaned_page.jpg
+kzrs inpaint page.jpg -o cleaned_page.jpg
 ```
 
 ---
 
-### 4. `kzktdk metadata` — Editor & Sidecar Workflows
+### 4. `kzrs metadata` — Editor & Sidecar Workflows
 
 Perform decoupled editing workflows using `.kedit.json` sidecar files:
 
 ```bash
 # Export: Detect bubbles and generate metadata without LLM calls
-kzktdk metadata export page.jpg --json page.kedit.json
-kzktdk metadata export ./chapter_01/ --json project.kedit.json
+kzrs metadata export page.jpg --json page.kedit.json
+kzrs metadata export ./chapter_01/ --json project.kedit.json
 
 # Edit: Modify translations, style, or bounding boxes
-kzktdk metadata edit page.kedit.json --set "1=Hello World" --font-size "1=24"
-kzktdk metadata edit page.kedit.json --stdin-patch < patch.json   # Transactional batch edit
+kzrs metadata edit page.kedit.json --set "1=Hello World" --font-size "1=24"
+kzrs metadata edit page.kedit.json --stdin-patch < patch.json   # Transactional batch edit
 
 # Render: Inpaint and typeset from metadata without querying the LLM
-kzktdk metadata render page.jpg --metadata page.kedit.json -o rendered.jpg
-kzktdk metadata render --project project.kedit.json --images ./raw/ -o ./rendered/ --jobs auto
+kzrs metadata render page.jpg --metadata page.kedit.json -o rendered.jpg
+kzrs metadata render --project project.kedit.json --images ./raw/ -o ./rendered/ --jobs auto
 
 # Preview: Render a single bubble in <100ms (ideal for live GUI canvas)
-kzktdk metadata preview page.jpg --metadata page.kedit.json --id 1 --text "Preview" -o bubble.jpg
+kzrs metadata preview page.jpg --metadata page.kedit.json --id 1 --text "Preview" -o bubble.jpg
 
 # Inspect: Display bubble status table
-kzktdk metadata show page.kedit.json
+kzrs metadata show page.kedit.json
 
 # Watch: Continuously re-render dirty pages when metadata changes
-kzktdk metadata watch --project project.kedit.json --images ./raw/ -o ./rendered/
+kzrs metadata watch --project project.kedit.json --images ./raw/ -o ./rendered/
 
 # Pack: Package a rendered image folder into a CBZ comic archive
-kzktdk metadata pack ./rendered/ -o chapter_final.cbz
+kzrs metadata pack ./rendered/ -o chapter_final.cbz
 ```
 
 ---
 
-### 5. `kzktdk font` — Font Registry
+### 5. `kzrs font` — Font Registry
 
-Manage comic fonts stored in `~/.local/share/kzktdk/fonts`:
+Manage comic fonts stored in `~/.local/share/kzrs/fonts`:
 
 ```bash
-kzktdk font list                        # List installed fonts
-kzktdk font import "WildWords.ttf"      # Import font into registry
-kzktdk font set-default "Wild Words"    # Set global default Latin font
-kzktdk font get-default                 # Display current default fonts
-kzktdk font remove "OldFont"            # Remove font from registry
+kzrs font list                        # List installed fonts
+kzrs font import "WildWords.ttf"      # Import font into registry
+kzrs font set-default "Wild Words"    # Set global default Latin font
+kzrs font get-default                 # Display current default fonts
+kzrs font remove "OldFont"            # Remove font from registry
 ```
 
 ---
 
 ## Command-Line Options Reference
 
-Run `kzktdk translate --help` for complete details. Common flags:
+Run `kzrs translate --help` for complete details. Common flags:
 
 | Flag | Description | Default |
 |:---|:---|:---|

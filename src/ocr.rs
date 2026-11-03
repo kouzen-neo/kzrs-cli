@@ -645,7 +645,7 @@ impl OcrEngine for TesseractOcr {
 
 fn tesseract_ocr_image(img: &RgbImage, lang: &str) -> Option<String> {
     let dir = std::env::temp_dir();
-    let path = dir.join(format!("kzktdk_tess_{}.png", std::process::id()));
+    let path = dir.join(format!("kzrs_tess_{}.png", std::process::id()));
     if img.save(&path).is_err() {
         return None;
     }
@@ -671,7 +671,7 @@ fn tesseract_ocr_image(img: &RgbImage, lang: &str) -> Option<String> {
 
 fn tesseract_tsv_regions(img: &RgbImage, lang: &str) -> Vec<TextRegion> {
     let dir = std::env::temp_dir();
-    let path = dir.join(format!("kzktdk_tsv_{}.png", std::process::id()));
+    let path = dir.join(format!("kzrs_tsv_{}.png", std::process::id()));
     if img.save(&path).is_err() {
         return Vec::new();
     }
@@ -727,10 +727,10 @@ fn tesseract_tsv_regions(img: &RgbImage, lang: &str) -> Vec<TextRegion> {
 fn cache_dir_for(engine: &str) -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
         PathBuf::from(home)
-            .join(".cache/kzktdk/models")
+            .join(".cache/kzrs/models")
             .join(engine)
     } else {
-        PathBuf::from("/tmp/kzktdk/models").join(engine)
+        PathBuf::from("/tmp/kzrs/models").join(engine)
     }
 }
 

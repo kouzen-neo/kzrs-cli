@@ -11,7 +11,7 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use kzktdk::tauri::{PageResult, ProgressEvent, TranslateConfig, editor_translate_batch};
+use kzrs::tauri::{PageResult, ProgressEvent, TranslateConfig, editor_translate_batch};
 
 fn closed_port_config(model: &str) -> TranslateConfig {
     TranslateConfig {
@@ -138,9 +138,12 @@ fn missing_model_file_is_rejected() {
 
 #[test]
 fn failed_page_emits_detect_end_then_failed() {
-    let model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    let mut model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzrs.onnx");
     if !model.is_file() {
-        eprintln!("SKIP failed_page_emits_detect_end_then_failed: models/kzkt.onnx absent");
+        model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    }
+    if !model.is_file() {
+        eprintln!("SKIP failed_page_emits_detect_end_then_failed: models/kzrs.onnx absent");
         return;
     }
     // Real manga-ish page (local fixture, not committed) so YOLO finds a
@@ -189,9 +192,12 @@ fn hostile_inputs_fail_gracefully_never_panic() {
     // per-page `failed` (original copied when possible), and setup-level
     // garbage (dir-as-image, file-as-out-dir) as `Err` — never a panic.
     // Completing this test IS the assertion; any panic fails it.
-    let model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    let mut model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzrs.onnx");
     if !model.is_file() {
-        eprintln!("SKIP hostile_inputs_fail_gracefully_never_panic: models/kzkt.onnx absent");
+        model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    }
+    if !model.is_file() {
+        eprintln!("SKIP hostile_inputs_fail_gracefully_never_panic: models/kzrs.onnx absent");
         return;
     }
     let dir = tempfile::tempdir().unwrap();

@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Rapid OCR 5-Language Full Implementation**:
   - CTC decode with argmax → blank collapse, vertical text rotation
   - Multi-language: PP-OCRv3 models for JP (3.6MB), EN (9.0MB), KR (3.3MB), CN (10.7MB)
-  - Auto-download from HuggingFace/PaddleOCR to `~/.cache/kzktdk/models/rapid/`
+  - Auto-download from HuggingFace/PaddleOCR to `~/.cache/kzrs/models/rapid/`
   - Session cache (`Arc<Mutex<Session>>`) per language, loaded once per process
   - Auto-detect: trial-decode EN→JP→KR→CN, picks best confidence (threshold 0.3)
   - Performance: 4.7s → 2s per page (57% faster), 5 pages in 10.4s
@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `metadata show`: Table view (--id filter, --format json)
   - `metadata watch`: Auto re-render dirty pages (--once for CI)
   - `metadata pack`: Folder → CBZ
-- **Font Management** (5 commands): import/list/remove/set-default/get-default with registry `~/.local/share/kzktdk/fonts`
+- **Font Management** (5 commands): import/list/remove/set-default/get-default with registry `~/.local/share/kzrs/fonts`
 - **Tauri Bindings** (`src/tauri.rs`): 7 GUI-ready functions (load/apply_patch/render/preview/detect/pack/batch_translate)
 - **Translation Features**: cache, glossary, retry-failed, progress JSONL, reading order, mask brush, PDF support
 - **CLI Modularization**: `src/main.rs` 3743→36 lines, split to `src/cli/*`
@@ -91,7 +91,7 @@ Branch: `dev-kz-debug` (merged from `feat/rapid-rec-auto`)
 ### Added
 - **Rapid OCR 5-Language Full Implementation**:
   - **CTC Decode** (`6a22307`): `rapid_recognize_crop()` with argmax → CTC collapse (blank/duplicates), vertical text rotation (h>w), normalize [0,1], resize height=32, return (text, confidence).
-  - **Multi-Language** (`0e6f5d7`, `5f1d70c`): PP-OCRv3 models for JP (3.6MB), EN (9.0MB), KR (3.3MB), CN (10.7MB) via `config::rapid_model_urls()`. Auto-download from HuggingFace/PaddleOCR to `~/.cache/kzktdk/models/rapid/`. Traditional Chinese (cht) returns clear "not yet supported" error (no ONNX available).
+  - **Multi-Language** (`0e6f5d7`, `5f1d70c`): PP-OCRv3 models for JP (3.6MB), EN (9.0MB), KR (3.3MB), CN (10.7MB) via `config::rapid_model_urls()`. Auto-download from HuggingFace/PaddleOCR to `~/.cache/kzrs/models/rapid/`. Traditional Chinese (cht) returns clear "not yet supported" error (no ONNX available).
   - **Session Cache** (`bfda021`): `Arc<Mutex<Session>>` via `OnceLock` per language, loaded once per process. Extract tensor data inside lock (lifetime fix). Performance: 4.7s → 2s per page (57% faster), 5 pages in 10.4s (~2s/page).
   - **Auto-Detect** (`bfda021`): `trial_decode_language()` tests EN→JP→KR→CN with 2-3 sample boxes, picks best confidence (threshold 0.3). Integrated in `rapid_detect_ort` for `OcrScript::Auto`, logs `[rapid-auto] detected Japanese (conf 0.87)`.
   - `TranslationContext.ocr_script` now enum (was String), updated 16 call sites (cli/pipeline/tauri/tests).
@@ -304,7 +304,7 @@ Branch: `dev-kz-debug`
 ### Added
 - **Freetext Outside Bubbles (kzkt parity)**:
   - `src/preparer.rs` `detect_free_text()` `WHITE` mask `scale 2048` `canvas.drawRect` bubble → `OcrEngine.recognize_regions` filter `w<12||h<8` `len==1 alnum` `center insideBubble` `IoU>=0.3` `mergeNearby gap20` `freetext_pad 6%` `bg median`.
-  - `src/ocr.rs` `TextRegion{bbox,text}` `OcrScript Japanese/English/Korean/Chinese/Auto` `trait OcrEngine {recognize, recognize_regions}` `NoopOcr` `RapidOcr {det_path,rec_path,dict_path}` `MangaOcr` `TesseractOcr {jpn_vert+jpn psm6 tsv conf>=30}` `create_ocr_engine()` `cache_dir_for ~/.cache/kzktdk/models/<engine>/` `ensure_rapid_cached()` auto-download `curl -L` `ch_PP-OCRv3_det_infer.onnx 2.4M + japan_rec_crnn.onnx 3.5M + japan_dict.txt 17K` `SWHL/RapidOCR` `~/.cache/kzktdk/models/rapid 5.8M` `ort 2.0.0-rc.13` `Session::builder().commit_from_file` letterbox `640` threshold `0.3` BFS real boxes `ft1 [374,277,616,378]` instead of dummy `[20,20]`.
+  - `src/ocr.rs` `TextRegion{bbox,text}` `OcrScript Japanese/English/Korean/Chinese/Auto` `trait OcrEngine {recognize, recognize_regions}` `NoopOcr` `RapidOcr {det_path,rec_path,dict_path}` `MangaOcr` `TesseractOcr {jpn_vert+jpn psm6 tsv conf>=30}` `create_ocr_engine()` `cache_dir_for ~/.cache/kzrs/models/<engine>/` `ensure_rapid_cached()` auto-download `curl -L` `ch_PP-OCRv3_det_infer.onnx 2.4M + japan_rec_crnn.onnx 3.5M + japan_dict.txt 17K` `SWHL/RapidOCR` `~/.cache/kzrs/models/rapid 5.8M` `ort 2.0.0-rc.13` `Session::builder().commit_from_file` letterbox `640` threshold `0.3` BFS real boxes `ft1 [374,277,616,378]` instead of dummy `[20,20]`.
   - CLI `translate/detect --ocr none|rapid|manga|tesseract|vision --translate-free-text --ocr-script jp --mode vision|ocr|auto --ocr-model <path>` `TranslationContext` `combined_dets ft1..` `crops` padded `raw_map` `vision mosaic` vs `ocr JSON` vs `auto` fallback `norm_map` lowercase `ft` `inpaint_targets combined` `Typesetter render_bubble_text_with_style` `metadata PageEditData ocr_engine ft conf0.90`.
   - `src/translation/mod.rs` prompt: `RED ID numeric or ft1/ft2 include ALL IDs even if SKIP` to prevent LLM from skipping freetext.
 
@@ -374,7 +374,7 @@ Branch: `dev-kz-debug`
   - `bbox` validation verifies `x2<=width && y2<=height` and `x1<x2`, preventing coordinates outside page bounds.
 
 - **CLI Discoverability**:
-  - `kzktdk -h` displays examples for `metadata` and `font`, listing subcommands `Commands: translate, metadata, font`.
+  - `kzrs -h` displays examples for `metadata` and `font`, listing subcommands `Commands: translate, metadata, font`.
 
 ### Changed
 - Signatures for `metadata render` and `metadata preview` extended with optional flags while maintaining backwards compatibility.
@@ -464,7 +464,7 @@ Branch: `dev-kz-debug`
 
 ### Added
 - **Global & Per-Bubble Font Registry**:
-  - `FontRegistry` (`import/list/remove/resolve`) manages pool `~/.local/share/kzktdk/fonts` and `AppConfig` (`~/.config/kzktdk/config.toml`) for Latin/CJK defaults.
+  - `FontRegistry` (`import/list/remove/resolve`) manages pool `~/.local/share/kzrs/fonts` and `AppConfig` (`~/.config/kzrs/config.toml`) for Latin/CJK defaults.
   - `font` subcommand: `import`, `list`, `remove`, `set-default`, `get-default` with `FontArc` validation.
   - `translate --font <name>` accepts registry font names in addition to file paths.
   - `metadata edit --font-family` and `metadata render` support per-bubble font override via custom Typesetter.
@@ -508,7 +508,7 @@ Branch: `dev-kz-debug` (from `master ceda763`)
 
 ### Added
 - **Translation Cache & Performance**:
-  - `TranslationCache` (`rusqlite` + `blake3`, `prompt_signature` custom/classic) at `~/.cache/kzktdk/cache.db` with `--no-cache`/`--clear-cache`.
+  - `TranslationCache` (`rusqlite` + `blake3`, `prompt_signature` custom/classic) at `~/.cache/kzrs/cache.db` with `--no-cache`/`--clear-cache`.
   - `ProviderChain` fallback (`--fallback-provider`) and `RateLimiter` (`--rate-limit 3`, backoff 1s/2s/4s) with `repair_json_output`.
   - `inpaint_image` parallelized via `rayon` and `translate` batch parallelized via `JoinSet + Semaphore(jobs=auto)`.
   - `EPUB` archive support as ZIP skipping `META-INF` with natural sorting.
@@ -528,7 +528,7 @@ Branch: `dev-kz-debug`
 
 ## [0.1.0] - 2026-09-09
 
-Commit: `ceda763` — `feat: initial release of kzktdk`
+Commit: `ceda763` — `feat: initial release of kzrs`
 
 ### Added
 - Initial Rust port of `kouzen-neo/kzkt` Android — `YoloModel` cascade 3-stage, Rust Telea `inpaint`, `MosaicBuilder`, elliptic `Typesetter`, natural sort `archive`.

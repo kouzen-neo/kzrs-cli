@@ -1468,7 +1468,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kzktdk"
+name = "kzrs"
 version = "0.2.1"
 dependencies = [
  "ab_glyph",

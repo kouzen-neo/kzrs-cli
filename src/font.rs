@@ -24,9 +24,9 @@ pub struct AppConfig {
 
 fn fonts_dir() -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".local/share/kzktdk/fonts")
+        PathBuf::from(home).join(".local/share/kzrs/fonts")
     } else if let Ok(appdata) = std::env::var("APPDATA") {
-        PathBuf::from(appdata).join("kzktdk").join("fonts")
+        PathBuf::from(appdata).join("kzrs").join("fonts")
     } else {
         PathBuf::from("fonts")
     }
@@ -34,7 +34,7 @@ fn fonts_dir() -> PathBuf {
 
 fn registry_path() -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".local/share/kzktdk/fonts.json")
+        PathBuf::from(home).join(".local/share/kzrs/fonts.json")
     } else {
         PathBuf::from("fonts.json")
     }
@@ -42,9 +42,9 @@ fn registry_path() -> PathBuf {
 
 fn config_path() -> PathBuf {
     if let Ok(home) = std::env::var("HOME") {
-        PathBuf::from(home).join(".config/kzktdk/config.toml")
+        PathBuf::from(home).join(".config/kzrs/config.toml")
     } else if let Ok(appdata) = std::env::var("APPDATA") {
-        PathBuf::from(appdata).join("kzktdk").join("config.toml")
+        PathBuf::from(appdata).join("kzrs").join("config.toml")
     } else {
         PathBuf::from("config.toml")
     }
@@ -149,7 +149,7 @@ impl FontRegistry {
             return Ok(font);
         }
         bail!(
-            "Font '{}' not found. Run `kzktdk font list` or provide a file path",
+            "Font '{}' not found. Run `kzrs font list` or provide a file path",
             name_or_path
         );
     }

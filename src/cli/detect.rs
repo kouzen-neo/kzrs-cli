@@ -2,9 +2,9 @@ use anyhow::{Context, Result};
 use image::{Rgb, RgbImage};
 use std::path::{Path, PathBuf};
 
-use kzktdk::archive::{self, PreparedInput};
-use kzktdk::metadata;
-use kzktdk::model::yolo::YoloModel;
+use kzrs::archive::{self, PreparedInput};
+use kzrs::metadata;
+use kzrs::model::yolo::YoloModel;
 
 use super::util::{ensure_model, file_name, parse_jobs};
 
@@ -32,7 +32,7 @@ pub async fn run(
     let det_record = |name: &str,
                       w: u32,
                       h: u32,
-                      dets: &[kzktdk::model::yolo::Detection],
+                      dets: &[kzrs::model::yolo::Detection],
                       ft: &[[u32; 4]]|
      -> serde_json::Value {
         serde_json::json!({
@@ -51,9 +51,9 @@ pub async fn run(
         })
     };
     let mut json_pages: Vec<serde_json::Value> = Vec::new();
-    let ocr_script_enum = kzktdk::ocr::OcrScript::from_key(&ocr_script);
+    let ocr_script_enum = kzrs::ocr::OcrScript::from_key(&ocr_script);
     if translate_free_text && ocr != "none" {
-        kzktdk::ocr::ensure_rec_available(&ocr, ocr_script_enum)?;
+        kzrs::ocr::ensure_rec_available(&ocr, ocr_script_enum)?;
     }
     let model_file = ensure_model(&model)?;
     dinfo!("[1/2] Loading model from {:?}...", model_file);
@@ -88,14 +88,14 @@ pub async fn run(
                 if ocr == "none" {
                     eprintln!("[freetext] butuh --ocr rapid|manga|tesseract, fallback bubble-only");
                 } else {
-                    let script = kzktdk::ocr::OcrScript::from_key(&ocr_script);
-                    let engine = kzktdk::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
+                    let script = kzrs::ocr::OcrScript::from_key(&ocr_script);
+                    let engine = kzrs::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
                     if engine.name() != "none" {
                         let bubble_boxes: Vec<[u32; 4]> = detections
                             .iter()
                             .map(|d| [d.x1, d.y1, d.x2, d.y2])
                             .collect();
-                        ft_boxes = kzktdk::preparer::detect_free_text(
+                        ft_boxes = kzrs::preparer::detect_free_text(
                             &img.to_rgb8(),
                             &bubble_boxes,
                             engine.as_ref(),
@@ -211,20 +211,20 @@ pub async fn run(
             );
             let mut all_pages = Vec::new();
             let make_page_with_ft = |p: &PathBuf,
-                                     dets: Vec<kzktdk::model::yolo::Detection>,
+                                     dets: Vec<kzrs::model::yolo::Detection>,
                                      w: u32,
                                      h: u32,
                                      rgb_ref: &RgbImage|
              -> Result<metadata::PageEditData> {
                 let mut ft_boxes: Vec<[u32; 4]> = Vec::new();
                 if translate_free_text && ocr != "none" {
-                    let script = kzktdk::ocr::OcrScript::from_key(&ocr_script);
-                    let engine = kzktdk::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
+                    let script = kzrs::ocr::OcrScript::from_key(&ocr_script);
+                    let engine = kzrs::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
                     if engine.name() != "none" {
                         let bboxes: Vec<[u32; 4]> =
                             dets.iter().map(|d| [d.x1, d.y1, d.x2, d.y2]).collect();
                         ft_boxes =
-                            kzktdk::preparer::detect_free_text(rgb_ref, &bboxes, engine.as_ref());
+                            kzrs::preparer::detect_free_text(rgb_ref, &bboxes, engine.as_ref());
                     }
                 }
                 let mut bubbles: Vec<metadata::Bubble> = dets
@@ -278,14 +278,14 @@ pub async fn run(
                     // also draw ft
                     let mut fts_page: Vec<[u32; 4]> = Vec::new();
                     if translate_free_text && ocr != "none" {
-                        let script = kzktdk::ocr::OcrScript::from_key(&ocr_script);
+                        let script = kzrs::ocr::OcrScript::from_key(&ocr_script);
                         let engine =
-                            kzktdk::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
+                            kzrs::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
                         if engine.name() != "none" {
                             let bboxes: Vec<[u32; 4]> =
                                 dets.iter().map(|d| [d.x1, d.y1, d.x2, d.y2]).collect();
                             fts_page =
-                                kzktdk::preparer::detect_free_text(&rgb, &bboxes, engine.as_ref());
+                                kzrs::preparer::detect_free_text(&rgb, &bboxes, engine.as_ref());
                             for fb in &fts_page {
                                 draw_rect(
                                     &mut rgb_out,
@@ -334,14 +334,14 @@ pub async fn run(
                     }
                     let mut fts_page: Vec<[u32; 4]> = Vec::new();
                     if translate_free_text && ocr != "none" {
-                        let script = kzktdk::ocr::OcrScript::from_key(&ocr_script);
+                        let script = kzrs::ocr::OcrScript::from_key(&ocr_script);
                         let engine =
-                            kzktdk::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
+                            kzrs::ocr::create_ocr_engine(&ocr, ocr_model.as_deref(), script);
                         if engine.name() != "none" {
                             let bboxes: Vec<[u32; 4]> =
                                 dets.iter().map(|d| [d.x1, d.y1, d.x2, d.y2]).collect();
                             fts_page =
-                                kzktdk::preparer::detect_free_text(&rgb, &bboxes, engine.as_ref());
+                                kzrs::preparer::detect_free_text(&rgb, &bboxes, engine.as_ref());
                             for fb in &fts_page {
                                 draw_rect(
                                     &mut rgb_out,

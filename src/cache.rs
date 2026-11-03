@@ -25,14 +25,14 @@ pub fn image_hash(image: &image::RgbImage) -> String {
 
 fn cache_db_path() -> PathBuf {
     if let Ok(cache_home) = std::env::var("XDG_CACHE_HOME") {
-        PathBuf::from(cache_home).join("kzktdk").join("cache.db")
+        PathBuf::from(cache_home).join("kzrs").join("cache.db")
     } else if let Ok(home) = std::env::var("HOME") {
         PathBuf::from(home)
             .join(".cache")
-            .join("kzktdk")
+            .join("kzrs")
             .join("cache.db")
     } else if let Ok(local_appdata) = std::env::var("LOCALAPPDATA") {
-        PathBuf::from(local_appdata).join("kzktdk").join("cache.db")
+        PathBuf::from(local_appdata).join("kzrs").join("cache.db")
     } else {
         PathBuf::from("cache.db")
     }

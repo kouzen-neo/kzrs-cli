@@ -6,7 +6,7 @@
 //! ```ignore
 //! #[tauri::command]
 //! fn editor_load_page(path: String) -> Result<PageEditData, String> {
-//!     kzktdk::tauri::editor_load_page(&path)
+//!     kzrs::tauri::editor_load_page(&path)
 //! }
 //! ```
 //!
@@ -14,7 +14,7 @@
 //! managed state instead, e.g. `Mutex<EditorSession>`:
 //!
 //! ```ignore
-//! struct GuiState(std::sync::Mutex<kzktdk::editor::EditorSession>);
+//! struct GuiState(std::sync::Mutex<kzrs::editor::EditorSession>);
 //! ```
 //!
 //! Rules: no `println!`, no `process::exit`, owned data or base64 PNG only.
@@ -98,7 +98,7 @@ impl Default for TranslateConfig {
             fallback_provider: None,
             rate_limit: 3,
             batch_size: 4,
-            model: "models/kzkt.onnx".to_string(),
+            model: "models/kzrs.onnx".to_string(),
             font: None,
             cjk_font: None,
             glossary: None,

@@ -62,10 +62,10 @@ pub const DEFAULT_OPENAI_MODEL: &str = "gpt-4o-mini";
 pub const DEFAULT_CLAUDE_MODEL: &str = "claude-3-5-sonnet-20241022";
 
 /// Default bundled ONNX bubble-detection model.
-pub const DEFAULT_MODEL_PATH: &str = "models/kzkt.onnx";
+pub const DEFAULT_MODEL_PATH: &str = "models/kzrs.onnx";
 
 /// Encrypted model source auto-decrypted when the ONNX file is missing.
-pub const DEFAULT_MODEL_DAT_PATH: &str = "models/kzkt.dat";
+pub const DEFAULT_MODEL_DAT_PATH: &str = "models/kzrs.dat";
 
 /// Default Latin comic font.
 pub const DEFAULT_FONT_PATH: &str = "fonts/Komika Axis.ttf";

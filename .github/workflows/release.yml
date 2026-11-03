@@ -19,19 +19,19 @@ jobs:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
-            bin_name: kzktdk
+            bin_name: kzrs
             archive_ext: tar.gz
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            bin_name: kzktdk.exe
+            bin_name: kzrs.exe
             archive_ext: zip
           - os: macos-latest
             target: aarch64-apple-darwin
-            bin_name: kzktdk
+            bin_name: kzrs
             archive_ext: tar.gz
           - os: macos-13
             target: x86_64-apple-darwin
-            bin_name: kzktdk
+            bin_name: kzrs
             archive_ext: tar.gz
 
     steps:
@@ -49,10 +49,10 @@ jobs:
       - name: Package Unix Binary & Assets (.tar.gz)
         if: matrix.os != 'windows-latest'
         run: |
-          DIST_NAME="kzktdk-${{ matrix.target }}"
+          DIST_NAME="kzrs-${{ matrix.target }}"
           mkdir -p "${DIST_NAME}/models" "${DIST_NAME}/fonts"
           cp "target/${{ matrix.target }}/release/${{ matrix.bin_name }}" "${DIST_NAME}/"
-          cp models/kzkt.dat "${DIST_NAME}/models/" || true
+          cp models/kzrs.dat "${DIST_NAME}/models/" || true
           cp fonts/* "${DIST_NAME}/fonts/" || true
           cp README.md LICENSE "${DIST_NAME}/" || true
           tar -czvf "${DIST_NAME}.tar.gz" "${DIST_NAME}"
@@ -62,10 +62,10 @@ jobs:
         if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
-          $DistName = "kzktdk-${{ matrix.target }}"
+          $DistName = "kzrs-${{ matrix.target }}"
           New-Item -ItemType Directory -Force -Path "$DistName\models", "$DistName\fonts" | Out-Null
           Copy-Item "target\${{ matrix.target }}\release\${{ matrix.bin_name }}" "$DistName\"
-          if (Test-Path "models\kzkt.dat") { Copy-Item "models\kzkt.dat" "$DistName\models\" }
+          if (Test-Path "models\kzrs.dat") { Copy-Item "models\kzrs.dat" "$DistName\models\" }
           if (Test-Path "fonts") { Copy-Item "fonts\*" "$DistName\fonts\" }
           if (Test-Path "README.md") { Copy-Item "README.md" "$DistName\" }
           if (Test-Path "LICENSE") { Copy-Item "LICENSE" "$DistName\" }

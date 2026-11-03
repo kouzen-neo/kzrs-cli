@@ -1,14 +1,14 @@
-# KZKT-DK (kzktdk) Universal Installer for Windows PowerShell
-# Usage: irm https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/install.ps1 | iex
+# KZRS (kzrs) Universal Installer for Windows PowerShell
+# Usage: irm https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/install.ps1 | iex
 
 $ErrorActionPreference = "Stop"
 
-$Repo = "kouzen-neo/kzktdk"
+$Repo = "kouzen-neo/kzrs-cli"
 $FallbackTag = "v0.2.1"
 
 # 1. Architecture Check
 if (-not [Environment]::Is64BitOperatingSystem) {
-    Write-Error "[-] KZKT-DK currently requires a 64-bit Windows operating system (x86_64)."
+    Write-Error "[-] KZRS currently requires a 64-bit Windows operating system (x86_64)."
     exit 1
 }
 
@@ -31,17 +31,17 @@ if (-not $Tag) {
     $Tag = $FallbackTag
 }
 
-$AssetName = "kzktdk-x86_64-pc-windows-msvc.zip"
+$AssetName = "kzrs-x86_64-pc-windows-msvc.zip"
 $DownloadUrl = "https://github.com/$Repo/releases/download/$Tag/$AssetName"
 
-Write-Host "[*] Installing KZKT-DK $Tag..." -ForegroundColor Cyan
+Write-Host "[*] Installing KZRS $Tag..." -ForegroundColor Cyan
 Write-Host "[*] Download URL: $DownloadUrl" -ForegroundColor Gray
 
 # 3. Setup Temp & Destination Directories
 $TempZip = Join-Path $env:TEMP "$AssetName"
-$TempExtract = Join-Path $env:TEMP "kzktdk_extract_$(Get-Random)"
+$TempExtract = Join-Path $env:TEMP "kzrs_extract_$(Get-Random)"
 
-$InstallDir = Join-Path $env:LOCALAPPDATA "kzktdk"
+$InstallDir = Join-Path $env:LOCALAPPDATA "kzrs"
 $BinDir = Join-Path $InstallDir "bin"
 $ModelsDir = Join-Path $InstallDir "models"
 $FontsDir = Join-Path $InstallDir "fonts"
@@ -60,24 +60,24 @@ try {
 
     # Locate files in extract directory (or nested folder)
     $SourceDir = $TempExtract
-    $NestedDir = Join-Path $TempExtract "kzktdk-x86_64-pc-windows-msvc"
+    $NestedDir = Join-Path $TempExtract "kzrs-x86_64-pc-windows-msvc"
     if (Test-Path $NestedDir) {
         $SourceDir = $NestedDir
     }
 
     # 5. Copy Binary and Assets
-    Write-Host "[*] Installing binary to $BinDir\kzktdk.exe..." -ForegroundColor Cyan
-    $ExePath = Join-Path $SourceDir "kzktdk.exe"
+    Write-Host "[*] Installing binary to $BinDir\kzrs.exe..." -ForegroundColor Cyan
+    $ExePath = Join-Path $SourceDir "kzrs.exe"
     if (-not (Test-Path $ExePath)) {
         # Search recursively if needed
-        $FoundExe = Get-ChildItem -Path $TempExtract -Filter "kzktdk.exe" -Recurse | Select-Object -First 1
+        $FoundExe = Get-ChildItem -Path $TempExtract -Filter "kzrs.exe" -Recurse | Select-Object -First 1
         if ($FoundExe) {
             $ExePath = $FoundExe.FullName
         } else {
-            throw "Executable kzktdk.exe not found in archive."
+            throw "Executable kzrs.exe not found in archive."
         }
     }
-    Copy-Item -Path $ExePath -Destination (Join-Path $BinDir "kzktdk.exe") -Force
+    Copy-Item -Path $ExePath -Destination (Join-Path $BinDir "kzrs.exe") -Force
 
     # Copy models and fonts
     $ExtractModels = Join-Path $SourceDir "models"
@@ -107,13 +107,13 @@ try {
 
     Write-Host ""
     Write-Host "=========================================================" -ForegroundColor Green
-    Write-Host "  KZKT-DK (kzktdk) successfully installed!" -ForegroundColor Green
+    Write-Host "  KZRS (kzrs) successfully installed!" -ForegroundColor Green
     Write-Host "=========================================================" -ForegroundColor Green
     Write-Host ""
-    Write-Host "[+] Installed binary: $BinDir\kzktdk.exe" -ForegroundColor Green
+    Write-Host "[+] Installed binary: $BinDir\kzrs.exe" -ForegroundColor Green
     Write-Host "[+] Data directory:   $InstallDir" -ForegroundColor Green
     Write-Host ""
-    Write-Host "Run 'kzktdk --help' in a new terminal window to get started!" -ForegroundColor Yellow
+    Write-Host "Run 'kzrs --help' in a new terminal window to get started!" -ForegroundColor Yellow
 } finally {
     # Cleanup
     if (Test-Path $TempZip) { Remove-Item -Force $TempZip -ErrorAction SilentlyContinue }

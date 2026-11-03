@@ -6,12 +6,12 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-use kzktdk::archive::{self, PreparedInput};
-use kzktdk::cache::{TranslationCache, prompt_signature};
-use kzktdk::metadata;
-use kzktdk::model::yolo::YoloModel;
-use kzktdk::pipeline::{TranslationContext, build_provider, translate_page};
-use kzktdk::translation::{ProviderChain, RateLimiter};
+use kzrs::archive::{self, PreparedInput};
+use kzrs::cache::{TranslationCache, prompt_signature};
+use kzrs::metadata;
+use kzrs::model::yolo::YoloModel;
+use kzrs::pipeline::{TranslationContext, build_provider, translate_page};
+use kzrs::translation::{ProviderChain, RateLimiter};
 
 use super::args::TranslateArgs;
 use super::util::{ensure_model, parse_jobs};
@@ -69,10 +69,10 @@ pub async fn run(args: TranslateArgs) -> Result<()> {
         return Ok(());
     }
     // Validate mode/ocr_script early
-    let ocr_script_enum = kzktdk::ocr::OcrScript::from_key(&ocr_script);
+    let ocr_script_enum = kzrs::ocr::OcrScript::from_key(&ocr_script);
     // Fail fast: stub OCR engines cannot read text (never guess).
     if (translate_free_text || mode == "ocr") && ocr != "none" {
-        kzktdk::ocr::ensure_rec_available(&ocr, ocr_script_enum)?;
+        kzrs::ocr::ensure_rec_available(&ocr, ocr_script_enum)?;
     }
     let _ = mode.clone();
     let _ = ocr_script_enum;
@@ -99,24 +99,24 @@ pub async fn run(args: TranslateArgs) -> Result<()> {
         let font_str = font.to_string_lossy().to_string();
         if !font.exists() && !font_str.contains('/') && !font_str.contains('\\') {
             if let Some(b) =
-                kzktdk::font::FontRegistry::read_registry_font(&font_str).or_else(|| {
-                    kzktdk::font::AppConfig::get_latin()
+                kzrs::font::FontRegistry::read_registry_font(&font_str).or_else(|| {
+                    kzrs::font::AppConfig::get_latin()
                         .as_deref()
-                        .and_then(kzktdk::font::FontRegistry::read_registry_font)
+                        .and_then(kzrs::font::FontRegistry::read_registry_font)
                 })
             {
                 b
             } else {
                 super::util::load_font_bytes(
                     &font,
-                    kzktdk::config::DEFAULT_FONT_PATH,
+                    kzrs::config::DEFAULT_FONT_PATH,
                     include_bytes!("../../fonts/Komika Axis.ttf"),
                 )?
             }
         } else {
             super::util::load_font_bytes(
                 &font,
-                kzktdk::config::DEFAULT_FONT_PATH,
+                kzrs::config::DEFAULT_FONT_PATH,
                 include_bytes!("../../fonts/Komika Axis.ttf"),
             )?
         }
@@ -127,17 +127,17 @@ pub async fn run(args: TranslateArgs) -> Result<()> {
     } else {
         let cjk_str = cjk_font.to_string_lossy().to_string();
         if !cjk_str.is_empty() && !cjk_str.contains('/') && !cjk_str.contains('\\') {
-            kzktdk::font::FontRegistry::read_registry_font(&cjk_str)
+            kzrs::font::FontRegistry::read_registry_font(&cjk_str)
                 .or_else(|| {
-                    kzktdk::font::AppConfig::get_cjk()
+                    kzrs::font::AppConfig::get_cjk()
                         .as_deref()
-                        .and_then(kzktdk::font::FontRegistry::read_registry_font)
+                        .and_then(kzrs::font::FontRegistry::read_registry_font)
                 })
                 .or_else(|| {
-                    super::util::load_cjk_bytes(&cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH)
+                    super::util::load_cjk_bytes(&cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH)
                 })
         } else {
-            super::util::load_cjk_bytes(&cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH)
+            super::util::load_cjk_bytes(&cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH)
         }
     };
 
@@ -192,7 +192,7 @@ pub async fn run(args: TranslateArgs) -> Result<()> {
 
     // Glossary (exit 2 on invalid data).
     let glossary_map: Option<BTreeMap<String, String>> = if let Some(ref gpath) = glossary {
-        match kzktdk::translation::load_glossary(gpath) {
+        match kzrs::translation::load_glossary(gpath) {
             Ok(g) => {
                 tinfo!("  Glossary: {} terms from {:?}", g.len(), gpath);
                 Some(g)
@@ -233,7 +233,7 @@ pub async fn run(args: TranslateArgs) -> Result<()> {
         None
     };
 
-    let mut final_prompt = kzktdk::translation::build_translation_prompt_with_glossary(
+    let mut final_prompt = kzrs::translation::build_translation_prompt_with_glossary(
         &target_lang,
         glossary_map.as_ref(),
     );

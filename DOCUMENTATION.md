@@ -1,12 +1,12 @@
-# KZKT-DK Technical Architecture & Specifications
+# KZRS Technical Architecture & Specifications
 
-This document details the internal design, mathematical formulations, and engineering decisions behind `kzktdk`.
+This document details the internal design, mathematical formulations, and engineering decisions behind `kzrs`.
 
 ---
 
 ## 1. System Overview
 
-`kzktdk` is a high-performance native Rust translation pipeline for comic and manga imagery. It replicates the core processing algorithms of [KZKT Android](https://github.com/kouzen-neo/kzkt) without relying on Python or OpenCV C++ libraries.
+`kzrs` is a high-performance native Rust translation pipeline for comic and manga imagery. It replicates the core processing algorithms of [KZKT Android](https://github.com/kouzen-neo/kzkt) without relying on Python or OpenCV C++ libraries.
 
 ```text
                Input Image / Folder / CBZ
@@ -115,12 +115,12 @@ To prevent awkward breaks (e.g. `d-` on one line and `iatas` on the next), the l
 
 ## 5. Model Decryption Specification
 
-The bundled model (`models/kzkt.dat`) is an obfuscated binary from the KZKT distribution.
+The bundled model (`models/kzrs.dat`) is an obfuscated binary from the KZKT distribution.
 
 - **Algorithm**: Byte-wise symmetric stream XOR with key `0x5A` (`90` decimal).
 - **Validation**:
   - The first byte of an ONNX Protobuf payload must match `0x08` (Protobuf tag 1 for `ir_version`).
-  - Decrypted header is verified before writing the full model to `models/kzkt.onnx`.
+  - Decrypted header is verified before writing the full model to `models/kzrs.onnx`.
 
 ---
 
@@ -137,7 +137,7 @@ PDF input/output is implemented in `src/archive.rs` via the `pdfium-render` crat
 
 ## 7. GUI Contract (Machine Backend)
 
-Frontend (Tauri v2 + Svelte + Konva.js) drives `kzktdk` without parsing human logs. Conventions:
+Frontend (Tauri v2 + Svelte + Konva.js) drives `kzrs` without parsing human logs. Conventions:
 
 - **stdout** carries ONLY machine data (JSON / JSON arrays / single-line base64 PNG).
 - **stderr** carries ALL human logs, progress JSONL, and warnings — always, and especially under `--quiet` or `--format json` / `--progress jsonl`.
@@ -175,12 +175,12 @@ Frontend (Tauri v2 + Svelte + Konva.js) drives `kzktdk` without parsing human lo
 ### 7.3 Full session example
 
 ```bash
-kzktdk metadata export page.png --json p.kedit.json
-kzktdk metadata show p.kedit.json --format json
-echo '{"set":["1=Halo"]}' | kzktdk metadata edit p.kedit.json --stdin-patch
-kzktdk metadata preview page.png --metadata p.kedit.json --id 1 --text "Halo" --to-stdout --thumb 512 | base64 -d > prev.png
-kzktdk metadata render page.png --metadata p.kedit.json -o out.jpg --progress jsonl
-kzktdk metadata pack ./rendered -o chapter.cbz --format json
+kzrs metadata export page.png --json p.kedit.json
+kzrs metadata show p.kedit.json --format json
+echo '{"set":["1=Halo"]}' | kzrs metadata edit p.kedit.json --stdin-patch
+kzrs metadata preview page.png --metadata p.kedit.json --id 1 --text "Halo" --to-stdout --thumb 512 | base64 -d > prev.png
+kzrs metadata render page.png --metadata p.kedit.json -o out.jpg --progress jsonl
+kzrs metadata pack ./rendered -o chapter.cbz --format json
 ```
 
 ### 7.4 Rust library for Tauri (`src/editor.rs`, `src/tauri.rs`)
@@ -206,7 +206,7 @@ kzktdk metadata pack ./rendered -o chapter.cbz --format json
 - **Detection**: PP-OCRv3 detection model (2.4 MB, shared across languages)
 - **Recognition**: CTC decode with blank collapse, per-language character dictionaries
 - **Session Cache**: Models loaded once per process (`Arc<Mutex<Session>>` via `OnceLock`)
-- **Model Download**: Auto-fetched from HuggingFace/PaddleOCR GitHub, cached `~/.cache/kzktdk/models/rapid/`
+- **Model Download**: Auto-fetched from HuggingFace/PaddleOCR GitHub, cached `~/.cache/kzrs/models/rapid/`
 
 #### Performance
 - **Speed**: ~2s per page (down from 4.7s without session cache, 57% faster)
@@ -218,13 +218,13 @@ Not yet implemented (no ONNX available from PaddleOCR). Error message directs to
 #### Usage
 ```bash
 # Japanese (default)
-kzktdk translate "page.jpg" --ocr rapid --ocr-script jp
+kzrs translate "page.jpg" --ocr rapid --ocr-script jp
 
 # Auto-detect (English → Japanese → Korean → Chinese)
-kzktdk translate "page.jpg" --ocr rapid --ocr-script auto
+kzrs translate "page.jpg" --ocr rapid --ocr-script auto
 
 # Korean
-kzktdk translate "page.jpg" --ocr rapid --ocr-script kr
+kzrs translate "page.jpg" --ocr rapid --ocr-script kr
 ```
 
 ### 8.2 Tesseract OCR (External Binary)
@@ -232,7 +232,7 @@ kzktdk translate "page.jpg" --ocr rapid --ocr-script kr
 Shells out to `tesseract` binary (graceful fallback when absent). Supports 100+ languages via Tesseract's language packs.
 
 ```bash
-kzktdk translate "page.jpg" --ocr tesseract --ocr-script jpn
+kzrs translate "page.jpg" --ocr tesseract --ocr-script jpn
 ```
 
 ### 8.3 Vision-based OCR (LLM)
@@ -240,7 +240,7 @@ kzktdk translate "page.jpg" --ocr tesseract --ocr-script jpn
 Default mode. No local OCR models required — LLM extracts text from mosaic image directly.
 
 ```bash
-kzktdk translate "page.jpg" --mode vision  # Default
+kzrs translate "page.jpg" --mode vision  # Default
 ```
 
 ### 8.4 Manga OCR (Deprecated)
@@ -251,7 +251,7 @@ kzktdk translate "page.jpg" --mode vision  # Default
 
 ## 9. Process Semantics & Exit Codes
 
-`kzktdk` adheres to deterministic UNIX exit code semantics across all subcommands:
+`kzrs` adheres to deterministic UNIX exit code semantics across all subcommands:
 
 | Exit Code | Meaning | Context |
 |:---|:---|:---|

@@ -5,17 +5,17 @@ use super::args::FontCmd;
 pub async fn run(cmd: FontCmd) -> Result<()> {
     match cmd {
         FontCmd::Import { path, name } => {
-            let imported = kzktdk::font::FontRegistry::import(&path, name)?;
+            let imported = kzrs::font::FontRegistry::import(&path, name)?;
             println!("Imported font '{}' from {:?}", imported, path);
         }
         FontCmd::List { format, quiet } => {
             let as_json = format == "json";
-            let fonts = kzktdk::font::FontRegistry::list();
+            let fonts = kzrs::font::FontRegistry::list();
             if as_json {
                 let out = serde_json::json!({
                     "fonts": fonts,
-                    "default_latin": kzktdk::font::AppConfig::get_latin(),
-                    "default_cjk": kzktdk::font::AppConfig::get_cjk(),
+                    "default_latin": kzrs::font::AppConfig::get_latin(),
+                    "default_cjk": kzrs::font::AppConfig::get_cjk(),
                 });
                 println!(
                     "{}",
@@ -39,30 +39,30 @@ pub async fn run(cmd: FontCmd) -> Result<()> {
                 }
             }
             println!("Default: Komika Axis, KosugiMaru (embedded)");
-            if let Some(def) = kzktdk::font::AppConfig::get_latin() {
+            if let Some(def) = kzrs::font::AppConfig::get_latin() {
                 println!("Global default latin: {}", def);
             }
-            if let Some(def) = kzktdk::font::AppConfig::get_cjk() {
+            if let Some(def) = kzrs::font::AppConfig::get_cjk() {
                 println!("Global default cjk: {}", def);
             }
         }
         FontCmd::Remove { name } => {
-            kzktdk::font::FontRegistry::remove(&name)?;
+            kzrs::font::FontRegistry::remove(&name)?;
             println!("Removed font '{}'", name);
         }
         FontCmd::SetDefault { name, cjk } => {
             if cjk {
-                kzktdk::font::AppConfig::set_cjk(&name)?;
+                kzrs::font::AppConfig::set_cjk(&name)?;
                 println!("Set global default CJK font to '{}'", name);
             } else {
-                kzktdk::font::AppConfig::set_latin(&name)?;
+                kzrs::font::AppConfig::set_latin(&name)?;
                 println!("Set global default Latin font to '{}'", name);
             }
         }
         FontCmd::GetDefault { format, quiet } => {
             let as_json = format == "json";
-            let latin = kzktdk::font::AppConfig::get_latin();
-            let cjk = kzktdk::font::AppConfig::get_cjk();
+            let latin = kzrs::font::AppConfig::get_latin();
+            let cjk = kzrs::font::AppConfig::get_cjk();
             if as_json {
                 println!(
                     "{}",

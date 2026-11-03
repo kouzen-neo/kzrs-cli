@@ -2,9 +2,9 @@ use anyhow::{Context, Result, bail};
 use base64::Engine as _;
 use std::path::{Path, PathBuf};
 
-use kzktdk::archive::{self, PreparedInput};
-use kzktdk::metadata::{self, PageEditData};
-use kzktdk::model::yolo::YoloModel;
+use kzrs::archive::{self, PreparedInput};
+use kzrs::metadata::{self, PageEditData};
+use kzrs::model::yolo::YoloModel;
 
 use super::args::MetadataCmd;
 use super::util::{ensure_model, file_name, load_cjk_bytes, load_font_bytes, parse_jobs};
@@ -159,7 +159,7 @@ fn run_export(input: PathBuf, json: PathBuf, model: PathBuf, reading_order: Stri
     let ro_mode = if reading_order == "off" {
         None
     } else {
-        kzktdk::preparer::ReadingMode::from_key(&reading_order)
+        kzrs::preparer::ReadingMode::from_key(&reading_order)
     };
     for p in &images {
         let img = image::open(p).with_context(|| format!("Failed to open {:?}", p))?;
@@ -188,7 +188,7 @@ fn run_export(input: PathBuf, json: PathBuf, model: PathBuf, reading_order: Stri
             && let Some(last) = pages.last_mut()
         {
             let boxes: Vec<[u32; 4]> = last.bubbles.iter().map(|b| b.bbox).collect();
-            let ord = kzktdk::preparer::detect_reading_order(&boxes, mode);
+            let ord = kzrs::preparer::detect_reading_order(&boxes, mode);
             if ord.len() == last.bubbles.len() {
                 last.order = Some(ord.iter().map(|&i| last.bubbles[i].id.clone()).collect());
             }
@@ -245,11 +245,11 @@ fn run_render(
         );
         let font_bytes_global = load_font_bytes(
             font,
-            kzktdk::config::DEFAULT_FONT_PATH,
+            kzrs::config::DEFAULT_FONT_PATH,
             include_bytes!("../../fonts/Komika Axis.ttf"),
         )?;
-        let cjk_bytes_global = load_cjk_bytes(cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH);
-        let session = kzktdk::editor::EditorSession::new(font_bytes_global, cjk_bytes_global)?;
+        let cjk_bytes_global = load_cjk_bytes(cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH);
+        let session = kzrs::editor::EditorSession::new(font_bytes_global, cjk_bytes_global)?;
         for (idx, page_meta_str) in proj.pages.iter().enumerate() {
             let t0 = std::time::Instant::now();
             let meta_path = {
@@ -361,18 +361,18 @@ fn run_render(
             // (candidate files → embedded). Candidate read errors
             // still propagate, as before.
             let fstr = font.to_string_lossy().to_string();
-            match kzktdk::font::FontRegistry::read_registry_font(&fstr) {
+            match kzrs::font::FontRegistry::read_registry_font(&fstr) {
                 Some(b) => b,
                 None => load_font_bytes(
                     font,
-                    kzktdk::config::DEFAULT_FONT_PATH,
+                    kzrs::config::DEFAULT_FONT_PATH,
                     include_bytes!("../../fonts/Komika Axis.ttf"),
                 )?,
             }
         };
-        let cjk_bytes_single = load_cjk_bytes(cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH);
+        let cjk_bytes_single = load_cjk_bytes(cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH);
         let session_single =
-            kzktdk::editor::EditorSession::new(font_bytes_single, cjk_bytes_single)?;
+            kzrs::editor::EditorSession::new(font_bytes_single, cjk_bytes_single)?;
         let rgb = session_single.render_page(&img.to_rgb8(), &data)?;
         if let Some(parent) = output.parent() {
             std::fs::create_dir_all(parent)?;
@@ -425,11 +425,11 @@ fn run_edit(
         std::io::stdin()
             .read_to_string(&mut buf)
             .context("Failed to read stdin patch")?;
-        let patch: kzktdk::editor::EditPatch =
+        let patch: kzrs::editor::EditPatch =
             serde_json::from_str(&buf).with_context(|| "Failed to parse stdin EditPatch JSON")?;
         let mut data = metadata::load_page_metadata(&json)?;
         let mut trial = data.clone();
-        let (logs, errors) = kzktdk::editor::apply_patch(&mut trial, &patch);
+        let (logs, errors) = kzrs::editor::apply_patch(&mut trial, &patch);
         if !errors.is_empty() {
             eprintln!(
                 "{}",
@@ -444,7 +444,7 @@ fn run_edit(
     }
     let mut data = metadata::load_page_metadata(&json)?;
     // Delegate legacy flags through the shared facade patch (lenient: apply valid, warn on errors).
-    let facade_patch = kzktdk::editor::EditPatch {
+    let facade_patch = kzrs::editor::EditPatch {
         set: set.clone(),
         bbox: bbox.clone(),
         add: add.clone(),
@@ -490,7 +490,7 @@ fn run_edit(
         && italic.is_empty()
         && (order.is_some() || !mask_path.is_empty())
     {
-        let (logs, errors) = kzktdk::editor::apply_patch(&mut data, &facade_patch);
+        let (logs, errors) = kzrs::editor::apply_patch(&mut data, &facade_patch);
         for l in &logs {
             println!("{}", l);
         }
@@ -921,12 +921,12 @@ fn run_edit(
     }
     // P2: reading order + mask override (shared facade logic for messages).
     if order.is_some() || !mask_path.is_empty() {
-        let extra = kzktdk::editor::EditPatch {
+        let extra = kzrs::editor::EditPatch {
             order: order.clone(),
             mask_path: mask_path.clone(),
             ..Default::default()
         };
-        let (logs, errors) = kzktdk::editor::apply_patch(&mut data, &extra);
+        let (logs, errors) = kzrs::editor::apply_patch(&mut data, &extra);
         for l in &logs {
             println!("{}", l);
         }
@@ -1070,10 +1070,10 @@ fn run_preview(
         .to_rgb8();
     let font_bytes = load_font_bytes(
         font,
-        kzktdk::config::DEFAULT_FONT_PATH,
+        kzrs::config::DEFAULT_FONT_PATH,
         include_bytes!("../../fonts/Komika Axis.ttf"),
     )?;
-    let cjk_bytes = load_cjk_bytes(cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH);
+    let cjk_bytes = load_cjk_bytes(cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH);
     let mut preview_style = bubble.style.clone().unwrap_or_default();
     let has_override = font_family.is_some()
         || font_size.is_some()
@@ -1113,11 +1113,11 @@ fn run_preview(
     } else {
         None
     };
-    let session = kzktdk::editor::EditorSession::new(font_bytes, cjk_bytes)?;
+    let session = kzrs::editor::EditorSession::new(font_bytes, cjk_bytes)?;
     let mut rgb =
         session.preview_bubble(&rgb_in, &data, &id, Some(&display_text), style_opt.as_ref())?;
     if thumb > 0 {
-        rgb = kzktdk::editor::thumbnail(&rgb, thumb);
+        rgb = kzrs::editor::thumbnail(&rgb, thumb);
     }
     if let Some(ref out) = out_path {
         if let Some(parent) = out.parent() {
@@ -1393,7 +1393,7 @@ fn run_mask(json: PathBuf, id: String, from: Option<PathBuf>, clear: bool) -> Re
         // Validate dimensions against the bubble crop now (fail fast).
         let w = (bubble.bbox[2].saturating_sub(bubble.bbox[0])).max(1);
         let h = (bubble.bbox[3].saturating_sub(bubble.bbox[1])).max(1);
-        if let Err(e) = kzktdk::inpaint::load_mask_for(&mask_path, w, h) {
+        if let Err(e) = kzrs::inpaint::load_mask_for(&mask_path, w, h) {
             eprintln!("Invalid mask: {:#}", e);
             std::process::exit(2);
         }
@@ -1416,11 +1416,11 @@ fn run_watch(
 ) -> Result<()> {
     let font_bytes_global = load_font_bytes(
         font,
-        kzktdk::config::DEFAULT_FONT_PATH,
+        kzrs::config::DEFAULT_FONT_PATH,
         include_bytes!("../../fonts/Komika Axis.ttf"),
     )?;
-    let cjk_bytes_global = load_cjk_bytes(cjk_font, kzktdk::config::DEFAULT_CJK_FONT_PATH);
-    let session = kzktdk::editor::EditorSession::new(font_bytes_global, cjk_bytes_global)?;
+    let cjk_bytes_global = load_cjk_bytes(cjk_font, kzrs::config::DEFAULT_CJK_FONT_PATH);
+    let session = kzrs::editor::EditorSession::new(font_bytes_global, cjk_bytes_global)?;
     std::fs::create_dir_all(&output)?;
     let proj_dir = project.parent().unwrap_or(Path::new(".")).to_path_buf();
     let mut hashes: std::collections::HashMap<String, String> = std::collections::HashMap::new();
@@ -1463,7 +1463,7 @@ fn run_watch(
                     );
                     continue;
                 }
-                let h = kzktdk::editor::bubbles_hash(&data);
+                let h = kzrs::editor::bubbles_hash(&data);
                 let key = meta_path.to_string_lossy().to_string();
                 let prev = hashes.get(&key);
                 // Also treat mtime change as dirty even if hash equal (e.g. order-only touch).

@@ -8,14 +8,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn bin() -> PathBuf {
-    PathBuf::from(env!("CARGO_BIN_EXE_kzktdk"))
+    PathBuf::from(env!("CARGO_BIN_EXE_kzrs"))
 }
 
 fn run(args: &[&str]) -> (i32, String, String) {
     let out = Command::new(bin())
         .args(args)
         .output()
-        .expect("failed to spawn kzktdk");
+        .expect("failed to spawn kzrs");
     (
         out.status.code().unwrap_or(-1),
         String::from_utf8_lossy(&out.stdout).to_string(),
@@ -360,7 +360,10 @@ fn pdf_input_rejected_clearly_without_libpdfium() {
     let pdf = f.dir.path().join("doc.pdf");
     std::fs::write(&pdf, b"%PDF-1.4 fake").unwrap();
     // Absolute model path so failure (if any) comes from the PDF layer.
-    let model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    let mut model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzrs.onnx");
+    if !model.is_file() {
+        model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    }
     let (code, _stdout, stderr) = run(&[
         "metadata",
         "export",
@@ -386,7 +389,10 @@ fn translate_pdf_export_writes_file_not_dir() {
     // so packing failed with IsADirectory. Needs YOLO (skip if absent);
     // needs no LLM keys: the closed-port endpoint fails fast, pages fall
     // back to originals, packing still runs.
-    let model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    let mut model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzrs.onnx");
+    if !model.is_file() {
+        model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    }
     if !model.is_file() {
         eprintln!("SKIP translate_pdf_export_writes_file_not_dir: model absent");
         return;
@@ -439,7 +445,10 @@ fn translate_pdf_export_writes_file_not_dir() {
 fn translate_format_json_stdout_stays_pure() {
     // Second run hits the translation cache; cache-hit lines must go to
     // stderr (tinfo), never pollute the stdout JSON summary.
-    let model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    let mut model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzrs.onnx");
+    if !model.is_file() {
+        model = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("models/kzkt.onnx");
+    }
     if !model.is_file() {
         eprintln!("SKIP translate_format_json_stdout_stays_pure: model absent");
         return;

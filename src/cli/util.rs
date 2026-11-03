@@ -1,7 +1,7 @@
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
-use kzktdk::model::decrypt::decrypt_model;
+use kzrs::model::decrypt::decrypt_model;
 
 /// File name of `path`, or a descriptive error.
 ///
@@ -63,30 +63,48 @@ pub fn find_file_in_candidates(relative: &str) -> Option<PathBuf> {
     }
 
     if let Ok(data_home) = std::env::var("XDG_DATA_HOME") {
-        let candidate = PathBuf::from(data_home).join("kzktdk").join(relative);
+        let candidate = PathBuf::from(&data_home).join("kzrs").join(relative);
         if candidate.exists() {
             return Some(candidate);
         }
+        let legacy = PathBuf::from(data_home).join("kzktdk").join(relative);
+        if legacy.exists() {
+            return Some(legacy);
+        }
     } else if let Ok(home) = std::env::var("HOME") {
-        let candidate = PathBuf::from(home)
-            .join(".local/share/kzktdk")
+        let candidate = PathBuf::from(&home)
+            .join(".local/share/kzrs")
             .join(relative);
         if candidate.exists() {
             return Some(candidate);
         }
+        let legacy = PathBuf::from(home)
+            .join(".local/share/kzktdk")
+            .join(relative);
+        if legacy.exists() {
+            return Some(legacy);
+        }
     }
 
     if let Ok(local_appdata) = std::env::var("LOCALAPPDATA") {
-        let candidate = PathBuf::from(local_appdata).join("kzktdk").join(relative);
+        let candidate = PathBuf::from(&local_appdata).join("kzrs").join(relative);
         if candidate.exists() {
             return Some(candidate);
+        }
+        let legacy = PathBuf::from(local_appdata).join("kzktdk").join(relative);
+        if legacy.exists() {
+            return Some(legacy);
         }
     }
 
     if let Ok(appdata) = std::env::var("APPDATA") {
-        let candidate = PathBuf::from(appdata).join("kzktdk").join(relative);
+        let candidate = PathBuf::from(&appdata).join("kzrs").join(relative);
         if candidate.exists() {
             return Some(candidate);
+        }
+        let legacy = PathBuf::from(appdata).join("kzktdk").join(relative);
+        if legacy.exists() {
+            return Some(legacy);
         }
     }
 
@@ -98,11 +116,22 @@ pub fn ensure_model(model_path: &Path) -> Result<PathBuf> {
         return Ok(model_path.to_path_buf());
     }
 
-    if let Some(onnx) = find_file_in_candidates(kzktdk::config::DEFAULT_MODEL_PATH) {
+    if let Some(onnx) = find_file_in_candidates(kzrs::config::DEFAULT_MODEL_PATH) {
+        return Ok(onnx);
+    }
+    if let Some(onnx) = find_file_in_candidates("models/kzkt.onnx") {
         return Ok(onnx);
     }
 
-    if let Some(dat) = find_file_in_candidates(kzktdk::config::DEFAULT_MODEL_DAT_PATH) {
+    if let Some(dat) = find_file_in_candidates(kzrs::config::DEFAULT_MODEL_DAT_PATH) {
+        println!(
+            "[Info] ONNX model not found at {:?}. Auto-decrypting from {:?}...",
+            model_path, dat
+        );
+        let dest = dat.with_extension("onnx");
+        return decrypt_model(&dat, &dest);
+    }
+    if let Some(dat) = find_file_in_candidates("models/kzkt.dat") {
         println!(
             "[Info] ONNX model not found at {:?}. Auto-decrypting from {:?}...",
             model_path, dat
@@ -112,7 +141,7 @@ pub fn ensure_model(model_path: &Path) -> Result<PathBuf> {
     }
 
     bail!(
-        "Model file not found at {:?}. Please run `kzktdk decrypt-model` or place kzkt.dat in models/",
+        "Model file not found at {:?}. Please run `kzrs decrypt-model` or place kzrs.dat in models/",
         model_path
     )
 }
@@ -121,37 +150,37 @@ pub fn parse_jobs(jobs_str: &str) -> usize {
     if jobs_str.eq_ignore_ascii_case("auto") {
         std::thread::available_parallelism()
             .map(|n| n.get())
-            .unwrap_or(kzktdk::config::DEFAULT_JOBS_FALLBACK)
+            .unwrap_or(kzrs::config::DEFAULT_JOBS_FALLBACK)
     } else if let Ok(n) = jobs_str.parse::<usize>() {
         n.max(1)
     } else {
         std::thread::available_parallelism()
             .map(|n| n.get())
-            .unwrap_or(kzktdk::config::DEFAULT_JOBS_FALLBACK)
+            .unwrap_or(kzrs::config::DEFAULT_JOBS_FALLBACK)
     }
 }
 
 pub fn print_developer_help() {
     println!(
         r#"================================================================================
-                    KZKT-DK — DEVELOPER REFERENCE MANUAL
+                    KZRS — DEVELOPER REFERENCE MANUAL
 ================================================================================
 
 1. INTERNAL & DEVELOPER SUBCOMMANDS (Hidden from public --help):
 
-   • kzktdk decrypt-model [--source <PATH>] [--dest <PATH>]
-     Decrypts the bundled obfuscated model file (models/kzkt.dat -> models/kzkt.onnx).
+   • kzrs decrypt-model [--source <PATH>] [--dest <PATH>]
+     Decrypts the bundled obfuscated model file (models/kzrs.dat -> models/kzrs.onnx).
      Algorithm: Streaming byte-wise XOR 0x5A (90), verified via 0x08 Protobuf header.
 
-   • kzktdk detect <INPUT> [-o <OUTPUT>] [-m <MODEL>]
+   • kzrs detect <INPUT> [-o <OUTPUT>] [-m <MODEL>]
      Runs the YOLOv8 3-stage confidence cascade on an image and draws annotated bounding boxes.
      Logs detected bubble coordinates: [x1, y1, x2, y2] with confidence scores.
 
-   • kzktdk inpaint <INPUT> [-o <OUTPUT>] [-m <MODEL>]
+   • kzrs inpaint <INPUT> [-o <OUTPUT>] [-m <MODEL>]
      Isolates bubble interior, applies sub-pixel anti-aliasing edge dilation,
      and executes Telea Fast Marching inpainting without translation (parallel rayon).
 
-   • kzktdk translate <INPUT> [OPTIONS]
+   • kzrs translate <INPUT> [OPTIONS]
      Full 4-stage pipeline: Detection -> Inpainting -> Mosaic LLM Query -> Typesetting.
      Options:
        --prompt <STRING>      Append custom system prompt instructions or glossary rules

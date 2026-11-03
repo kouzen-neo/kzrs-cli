@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PDF end-to-end verification for kzktdk (idempotent, informational).
+# PDF end-to-end verification for kzrs (idempotent, informational).
 #
 # What it does:
 #   1. Reports how `bind_pdfium()` (src/archive.rs) will resolve the native

@@ -1,5 +1,5 @@
 [package]
-name = "kzktdk"
+name = "kzrs"
 version = "0.2.1"
 edition = "2024"
 license = "MIT OR Apache-2.0"

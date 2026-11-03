@@ -1,11 +1,11 @@
-# KZKT-DK (kzktdk) Uninstaller for Windows PowerShell
-# Usage: irm https://raw.githubusercontent.com/kouzen-neo/kzktdk/master/uninstall.ps1 | iex
+# KZRS (kzrs) Uninstaller for Windows PowerShell
+# Usage: irm https://raw.githubusercontent.com/kouzen-neo/kzrs-cli/master/uninstall.ps1 | iex
 
 $ErrorActionPreference = "SilentlyContinue"
 
-Write-Host "[*] Uninstalling KZKT-DK (kzktdk)..." -ForegroundColor Cyan
+Write-Host "[*] Uninstalling KZRS (kzrs)..." -ForegroundColor Cyan
 
-$InstallDir = Join-Path $env:LOCALAPPDATA "kzktdk"
+$InstallDir = Join-Path $env:LOCALAPPDATA "kzrs"
 $BinDir = Join-Path $InstallDir "bin"
 
 # 1. Remove Install Directory
@@ -25,7 +25,7 @@ if ($UserPath -and ($UserPath -split ";" -contains $BinDir)) {
 }
 
 # 3. Clean Cache if present
-$CacheDir = Join-Path $env:LOCALAPPDATA "kzktdk_cache"
+$CacheDir = Join-Path $env:LOCALAPPDATA "kzrs_cache"
 if (Test-Path $CacheDir) {
     Remove-Item -Path $CacheDir -Recurse -Force
     Write-Host "[+] Removed cache directory: $CacheDir" -ForegroundColor Green
@@ -33,5 +33,5 @@ if (Test-Path $CacheDir) {
 
 Write-Host ""
 Write-Host "=========================================================" -ForegroundColor Green
-Write-Host "  KZKT-DK has been successfully uninstalled from Windows." -ForegroundColor Green
+Write-Host "  KZRS has been successfully uninstalled from Windows." -ForegroundColor Green
 Write-Host "=========================================================" -ForegroundColor Green

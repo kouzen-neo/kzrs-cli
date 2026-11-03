@@ -6,24 +6,24 @@ const MAIN_HELP_TEMPLATE: &str = "\
 
 Usage:
 
-  kzktdk translate <archive.cbz>                 Translate comic archive (.cbz / .zip / .epub)
-  kzktdk translate <archive.cbz> -t Indonesian   Translate to specific target language
-  kzktdk translate <folder/> --export folder     Translate image directory in batch
-  kzktdk translate <folder/> -o <chapter.cbz>    Translate folder directly into CBZ
-  kzktdk translate <page.jpg> -o <out.jpg>       Translate single comic page
-  kzktdk translate <file> --provider ollama      Offline translation with local vision model
-  kzktdk translate -h                            Quick help on translation options
+  kzrs translate <archive.cbz>                 Translate comic archive (.cbz / .zip / .epub)
+  kzrs translate <archive.cbz> -t Indonesian   Translate to specific target language
+  kzrs translate <folder/> --export folder     Translate image directory in batch
+  kzrs translate <folder/> -o <chapter.cbz>    Translate folder directly into CBZ
+  kzrs translate <page.jpg> -o <out.jpg>       Translate single comic page
+  kzrs translate <file> --provider ollama      Offline translation with local vision model
+  kzrs translate -h                            Quick help on translation options
 
-  kzktdk metadata export <input> --json page.kedit.json
-  kzktdk metadata edit <json> --set \"1=Halo\" --bbox \"1=x1,y1,x2,y2\" --font-size \"1=22\"
-  kzktdk metadata render <image> --metadata page.kedit.json -o out.jpg
-  kzktdk metadata render --project project.kedit.json --images orig/ -o rendered/ --jobs auto
-  kzktdk metadata preview <image> --metadata page.kedit.json --id 1 --text \"Hi\" -o prev.jpg
-  kzktdk metadata preview <image> --metadata page.kedit.json --id 1 --text \"Hi\" --to-stdout --thumb 512
-  kzktdk metadata show <json> [--id 1]           Show bubbles table
-  kzktdk metadata watch --project project.kedit.json --images orig/ -o rendered/ --once
-  kzktdk metadata pack <folder_rendered/> -o chapter.cbz
-  kzktdk font list / import <path> / set-default <name>
+  kzrs metadata export <input> --json page.kedit.json
+  kzrs metadata edit <json> --set \"1=Halo\" --bbox \"1=x1,y1,x2,y2\" --font-size \"1=22\"
+  kzrs metadata render <image> --metadata page.kedit.json -o out.jpg
+  kzrs metadata render --project project.kedit.json --images orig/ -o rendered/ --jobs auto
+  kzrs metadata preview <image> --metadata page.kedit.json --id 1 --text \"Hi\" -o prev.jpg
+  kzrs metadata preview <image> --metadata page.kedit.json --id 1 --text \"Hi\" --to-stdout --thumb 512
+  kzrs metadata show <json> [--id 1]           Show bubbles table
+  kzrs metadata watch --project project.kedit.json --images orig/ -o rendered/ --once
+  kzrs metadata pack <folder_rendered/> -o chapter.cbz
+  kzrs font list / import <path> / set-default <name>
 
 Commands:
 
@@ -41,14 +41,14 @@ or on the command line via: --gemini-key, --openai-key, --claude-key
 Options:
 {options}
 
-kzktdk@{version}
+kzrs@{version}
 ";
 
 #[derive(Parser)]
 #[command(
-    name = "kzktdk",
+    name = "kzrs",
     version,
-    about = "KZKT Desktop - High-Performance Comic & Manga Translation CLI",
+    about = "KZRS - High-Performance Comic & Manga Translation CLI",
     help_template = MAIN_HELP_TEMPLATE
 )]
 pub struct Cli {
@@ -66,9 +66,9 @@ pub enum Commands {
     /// Decrypt the bundled/custom model (.dat -> .onnx)
     #[command(hide = true)]
     DecryptModel {
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_DAT_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_DAT_PATH)]
         source: PathBuf,
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_PATH)]
         dest: PathBuf,
     },
 
@@ -79,14 +79,14 @@ pub enum Commands {
         /// Output path: file for single, folder for batch
         #[arg(short, long)]
         output: Option<PathBuf>,
-        /// ONNX model path (will auto-decrypt models/kzkt.dat if missing)
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_PATH)]
+        /// ONNX model path (will auto-decrypt models/kzrs.dat if missing)
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_PATH)]
         model: PathBuf,
         /// Export detections to JSON file
         #[arg(long)]
         json: Option<PathBuf>,
         /// Jobs for batch parallel: auto or number
-        #[arg(long, default_value_t = kzktdk::config::DEFAULT_JOBS.to_string())]
+        #[arg(long, default_value_t = kzrs::config::DEFAULT_JOBS.to_string())]
         jobs: String,
         /// Also detect freetext outside bubbles (requires --ocr)
         #[arg(long, default_value_t = false)]
@@ -114,22 +114,22 @@ pub enum Commands {
         /// Input image path
         input: PathBuf,
         /// Output inpainted image path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_INPAINT_OUTPUT)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_INPAINT_OUTPUT)]
         output: PathBuf,
         /// ONNX model path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_PATH)]
         model: PathBuf,
     },
 
     /// Full pipeline: Detect -> Inpaint -> Translate -> Typeset
     #[command(after_help = "\
 Examples:
-  kzktdk translate \"chapter_01.cbz\"
-  kzktdk translate \"chapter_01.cbz\" -t Indonesian --prompt \"Gaya bahasa santai\"
-  kzktdk translate \"./raw_pages/\" --export cbz -o \"chapter_01_id.cbz\"
-  kzktdk translate \"page_01.jpg\" -o \"page_01_translated.jpg\"
-  kzktdk translate \"chapter_01.cbz\" --provider ollama --openai-base-url \"http://localhost:11434/v1\" --openai-model \"llama3.2-vision\"
-  kzktdk translate \"chapter.cbz\" --fallback-provider openai --rate-limit 3 --jobs auto")]
+  kzrs translate \"chapter_01.cbz\"
+  kzrs translate \"chapter_01.cbz\" -t Indonesian --prompt \"Gaya bahasa santai\"
+  kzrs translate \"./raw_pages/\" --export cbz -o \"chapter_01_id.cbz\"
+  kzrs translate \"page_01.jpg\" -o \"page_01_translated.jpg\"
+  kzrs translate \"chapter_01.cbz\" --provider ollama --openai-base-url \"http://localhost:11434/v1\" --openai-model \"llama3.2-vision\"
+  kzrs translate \"chapter.cbz\" --fallback-provider openai --rate-limit 3 --jobs auto")]
     Translate(TranslateArgs),
 
     /// Metadata operations for editor backend
@@ -156,28 +156,28 @@ pub struct TranslateArgs {
     #[arg(long, default_value = "auto")]
     pub export: String,
     /// ONNX model path
-    #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_PATH)]
+    #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_PATH)]
     pub model: PathBuf,
     /// Target translation language
-    #[arg(short, long, default_value_t = kzktdk::config::DEFAULT_TARGET_LANG.to_string())]
+    #[arg(short, long, default_value_t = kzrs::config::DEFAULT_TARGET_LANG.to_string())]
     pub target_lang: String,
     /// Custom prompt instructions or additional translation rules
     #[arg(long)]
     pub prompt: Option<String>,
     /// Number of dialogue bubbles to batch per LLM translation request
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_CLI_BATCH_SIZE)]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_CLI_BATCH_SIZE)]
     pub batch_size: usize,
     /// LLM Provider: gemini, openai, ollama, or claude
-    #[arg(short, long, default_value_t = kzktdk::config::DEFAULT_PROVIDER.to_string())]
+    #[arg(short, long, default_value_t = kzrs::config::DEFAULT_PROVIDER.to_string())]
     pub provider: String,
     /// Fallback providers comma-separated (e.g. openai,claude)
     #[arg(long)]
     pub fallback_provider: Option<String>,
     /// Rate limit RPS
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_RATE_LIMIT_RPS)]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_RATE_LIMIT_RPS)]
     pub rate_limit: u32,
     /// Jobs for batch parallel: auto or number (default auto = num_cpus)
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_JOBS.to_string())]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_JOBS.to_string())]
     pub jobs: String,
     /// Disable translation cache
     #[arg(long)]
@@ -192,25 +192,25 @@ pub struct TranslateArgs {
     #[arg(long, env = "OPENAI_API_KEY")]
     pub openai_key: Option<String>,
     /// OpenAI base URL (use for Ollama e.g. http://localhost:11434/v1)
-    #[arg(long, default_value_t = kzktdk::config::OPENAI_DEFAULT_BASE_URL.to_string())]
+    #[arg(long, default_value_t = kzrs::config::OPENAI_DEFAULT_BASE_URL.to_string())]
     pub openai_base_url: String,
     /// Model name for OpenAI / Ollama
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_OPENAI_MODEL.to_string())]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_OPENAI_MODEL.to_string())]
     pub openai_model: String,
     /// Model name for Gemini
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_GEMINI_MODEL.to_string())]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_GEMINI_MODEL.to_string())]
     pub gemini_model: String,
     /// Claude API Key (or set ANTHROPIC_API_KEY env var)
     #[arg(long, env = "ANTHROPIC_API_KEY")]
     pub claude_key: Option<String>,
     /// Model name for Claude
-    #[arg(long, default_value_t = kzktdk::config::DEFAULT_CLAUDE_MODEL.to_string())]
+    #[arg(long, default_value_t = kzrs::config::DEFAULT_CLAUDE_MODEL.to_string())]
     pub claude_model: String,
     /// Primary comic font (default: Komika Axis like KZKT mobile)
-    #[arg(short, long, default_value = kzktdk::config::DEFAULT_FONT_PATH)]
+    #[arg(short, long, default_value = kzrs::config::DEFAULT_FONT_PATH)]
     pub font: PathBuf,
     /// Secondary / CJK font for non-Latin text (default: KosugiMaru)
-    #[arg(long, default_value = kzktdk::config::DEFAULT_CJK_FONT_PATH)]
+    #[arg(long, default_value = kzrs::config::DEFAULT_CJK_FONT_PATH)]
     pub cjk_font: PathBuf,
     /// Save metadata sidecar .kedit.json per page + project.kedit.json
     #[arg(long)]
@@ -230,7 +230,7 @@ pub struct TranslateArgs {
     /// Translation mode: vision (mosaic), ocr (text-only), auto (ocr fallback vision)
     #[arg(long, default_value = "vision", value_parser = clap::builder::PossibleValuesParser::new(["vision", "ocr", "auto"]))]
     pub mode: String,
-    /// Custom OCR model path override (else auto-download ~/.cache/kzktdk/models/<engine>/)
+    /// Custom OCR model path override (else auto-download ~/.cache/kzrs/models/<engine>/)
     #[arg(long)]
     pub ocr_model: Option<PathBuf>,
     /// Glossary file: JSON object mapping source term -> required translation
@@ -261,7 +261,7 @@ pub enum MetadataCmd {
         #[arg(short, long)]
         json: PathBuf,
         /// ONNX model path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_MODEL_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_MODEL_PATH)]
         model: PathBuf,
         /// Initial reading order from bubble geometry: r2l (manga), l2r (western), off
         #[arg(long, default_value = "r2l", value_parser = clap::builder::PossibleValuesParser::new(["r2l", "l2r", "off"]))]
@@ -284,13 +284,13 @@ pub enum MetadataCmd {
         #[arg(short, long)]
         output: PathBuf,
         /// Font path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_FONT_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_FONT_PATH)]
         font: PathBuf,
         /// CJK font path
-        #[arg(long, default_value = kzktdk::config::DEFAULT_CJK_FONT_PATH)]
+        #[arg(long, default_value = kzrs::config::DEFAULT_CJK_FONT_PATH)]
         cjk_font: PathBuf,
         /// Jobs for batch render (auto or N)
-        #[arg(long, default_value_t = kzktdk::config::DEFAULT_JOBS.to_string())]
+        #[arg(long, default_value_t = kzrs::config::DEFAULT_JOBS.to_string())]
         jobs: String,
         /// Progress output: text or jsonl (JSON lines to stderr)
         #[arg(long, default_value = "text", value_parser = clap::builder::PossibleValuesParser::new(["text", "jsonl"]))]
@@ -322,10 +322,10 @@ pub enum MetadataCmd {
         #[arg(long, default_value_t = 0)]
         thumb: u32,
         /// Font path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_FONT_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_FONT_PATH)]
         font: PathBuf,
         /// CJK font path
-        #[arg(long, default_value = kzktdk::config::DEFAULT_CJK_FONT_PATH)]
+        #[arg(long, default_value = kzrs::config::DEFAULT_CJK_FONT_PATH)]
         cjk_font: PathBuf,
         /// Preview override: font family (without saving)
         #[arg(long, value_name = "FontName")]
@@ -479,13 +479,13 @@ pub enum MetadataCmd {
         #[arg(short, long)]
         output: PathBuf,
         /// Font path
-        #[arg(short, long, default_value = kzktdk::config::DEFAULT_FONT_PATH)]
+        #[arg(short, long, default_value = kzrs::config::DEFAULT_FONT_PATH)]
         font: PathBuf,
         /// CJK font path
-        #[arg(long, default_value = kzktdk::config::DEFAULT_CJK_FONT_PATH)]
+        #[arg(long, default_value = kzrs::config::DEFAULT_CJK_FONT_PATH)]
         cjk_font: PathBuf,
         /// Poll interval in seconds
-        #[arg(long, default_value_t = kzktdk::config::DEFAULT_WATCH_INTERVAL_SECS)]
+        #[arg(long, default_value_t = kzrs::config::DEFAULT_WATCH_INTERVAL_SECS)]
         interval: u64,
         /// Render once and exit (for scripts/tests)
         #[arg(long, default_value_t = false)]

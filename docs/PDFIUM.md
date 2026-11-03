@@ -1,6 +1,6 @@
 # Pdfium Setup (PDF in/out)
 
-`kzktdk` reads/writes PDF via the [`pdfium-render`](https://crates.io/crates/pdfium-render)
+`kzrs` reads/writes PDF via the [`pdfium-render`](https://crates.io/crates/pdfium-render)
 crate (currently 0.9), which **dynamically binds** to a native Pdfium library.
 The library is **not bundled** — install it once per machine. Without it, every
 PDF path (`translate` PDF in/out, `detect`/`metadata export` on `.pdf`) fails
@@ -18,7 +18,7 @@ Resolution order in `bind_pdfium()` (`src/archive.rs`):
 |---------|---------------------|---------------------------------------------------|
 | Linux   | `libpdfium.so`      | `/usr/lib/`, `/usr/local/lib/` (via `ldconfig`)  |
 | macOS   | `libpdfium.dylib`   | `/opt/homebrew/lib/`, `/usr/local/lib/`          |
-| Windows | `pdfium.dll`        | next to `kzktdk.exe`, or `PATH`                   |
+| Windows | `pdfium.dll`        | next to `kzrs.exe`, or `PATH`                   |
 
 ## Where to download builds
 
@@ -67,7 +67,7 @@ Copy-Item pdfium.dll (Join-Path (Get-Location) 'pdfium.dll')
 Manual check (expects exit 1 + message when the library is absent):
 
 ```bash
-kzktdk metadata export doc.pdf --json x.json -m models/kzkt.onnx
+kzrs metadata export doc.pdf --json x.json -m models/kzrs.onnx
 ```
 
 ## Notes for packagers / CI

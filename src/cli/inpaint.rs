@@ -1,8 +1,8 @@
 use anyhow::Result;
 use std::path::PathBuf;
 
-use kzktdk::inpaint::inpaint_image;
-use kzktdk::model::yolo::YoloModel;
+use kzrs::inpaint::inpaint_image;
+use kzrs::model::yolo::YoloModel;
 
 use super::util::ensure_model;
 

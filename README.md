@@ -9,6 +9,13 @@
   [![Rust](https://img.shields.io/badge/rust-1.85%2B-orange?style=flat-square)](https://www.rust-lang.org)
 </div>
 
+> [!IMPORTANT]
+> **This is the old version and is no longer maintained.** Development continues in
+> **[Kazeru](https://github.com/kouzen-neo/kazeru)**, the desktop app for Windows, Linux and macOS
+> (Apple Silicon), with a page editor and a reader. Its command line is a Pro feature.
+>
+> The code and releases here stay available as they are, under the same license, but get no fixes or updates.
+
 ---
 
 ## Features
